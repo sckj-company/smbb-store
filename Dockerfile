@@ -1,13 +1,21 @@
-FROM node:20-alpine AS builder
+FROM node:22-bookworm-slim AS builder
 WORKDIR /app
-COPY . .
-RUN npm install
-RUN npx medusa build
 
-FROM node:20-alpine
+COPY package*.json ./
+RUN npm install --no-audit --no-fund
+
+COPY . .
+RUN NODE_ENV=production npx medusa build
+
+RUN cd .medusa/server && npm install --omit=dev --no-audit --no-fund
+
+FROM node:22-bookworm-slim
 WORKDIR /app
-COPY --from=builder /app/.medusa ./.medusa
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-EXPOSE 9000
+
+COPY --from=builder /app/.medusa/server ./
+
+ENV NODE_ENV=production
+ENV PORT=5320
+EXPOSE 5320
+
 CMD ["npx", "medusa", "start"]
