@@ -1,12 +1,10 @@
 import repeat from "@lib/util/repeat"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Table } from "@modules/common/components/ui"
 import { getIdioma } from "@lib/i18n/idioma"
 import { t } from "@lib/i18n/dicionario"
 import { tituloPorProduto } from "@lib/i18n/titulos-carrinho"
 
 import Item from "@modules/cart/components/item"
-import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
 
 type ItemsTemplateProps = {
   cart?: HttpTypes.StoreCart
@@ -19,48 +17,39 @@ const ItemsTemplate = async ({ cart }: ItemsTemplateProps) => {
 
   return (
     <div>
-      <div className="pb-3 flex items-center">
-        <Heading className="text-[2rem] leading-[2.75rem]">
-          {t(idioma, "carrinho")}
-        </Heading>
+      <div className="hidden border-b border-grey-20 pb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-grey-40 sm:grid sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:gap-4">
+        <span aria-hidden />
+        <span>{t(idioma, "item")}</span>
+        <span className="text-right">{t(idioma, "total")}</span>
       </div>
-      <Table>
-        <Table.Header className="hidden border-t-0 small:table-header-group">
-          <Table.Row className="text-ui-fg-subtle txt-medium-plus">
-            <Table.HeaderCell className="!pl-0">
-              {t(idioma, "item")}
-            </Table.HeaderCell>
-            <Table.HeaderCell></Table.HeaderCell>
-            <Table.HeaderCell>{t(idioma, "quantidade")}</Table.HeaderCell>
-            <Table.HeaderCell className="hidden small:table-cell">
-              {t(idioma, "preco")}
-            </Table.HeaderCell>
-            <Table.HeaderCell className="!pr-0 text-right">
-              {t(idioma, "total")}
-            </Table.HeaderCell>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {items
-            ? items
-                .sort((a, b) => {
-                  return (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                })
-                .map((item) => {
-                  return (
-                    <Item
-                      key={item.id}
-                      item={item}
-                      currencyCode={cart?.currency_code}
-                      titulo={titulos[item.product_id ?? ""]}
-                    />
-                  )
-                })
-            : repeat(5).map((i) => {
-                return <SkeletonLineItem key={i} />
-              })}
-        </Table.Body>
-      </Table>
+
+      <div className="divide-y divide-grey-10">
+        {items
+          ? [...items]
+              .sort((a, b) => {
+                return (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+              })
+              .map((item) => (
+                <Item
+                  key={item.id}
+                  item={item}
+                  currencyCode={cart?.currency_code ?? ""}
+                  titulo={titulos[item.product_id ?? ""]}
+                />
+              ))
+          : repeat(3).map((i) => (
+              <div
+                key={i}
+                className="grid grid-cols-[80px_minmax(0,1fr)] items-center gap-4 py-4 sm:grid-cols-[96px_minmax(0,1fr)]"
+              >
+                <div className="h-20 w-20 animate-pulse rounded-xl bg-grey-10 sm:h-24 sm:w-24" />
+                <div className="flex flex-col gap-2">
+                  <div className="h-4 w-40 animate-pulse rounded bg-grey-10" />
+                  <div className="h-4 w-24 animate-pulse rounded bg-grey-10" />
+                </div>
+              </div>
+            ))}
+      </div>
     </div>
   )
 }

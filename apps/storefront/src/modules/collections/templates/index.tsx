@@ -24,27 +24,34 @@ export default function CollectionTemplate({
   const sort = sortBy || "created_at"
 
   return (
-    <div className="flex flex-col small:flex-row small:items-start py-6 content-container">
-      <RefinementList sortBy={sort} hideOptionsPicker />
-      <div className="w-full">
-        <div className="mb-8 text-2xl-semi">
-          <h1>{collection.title}</h1>
+    <div className="min-h-screen bg-grey-5 py-8 sm:py-12">
+      <div className="content-container flex flex-col gap-6 small:flex-row small:items-start">
+        <RefinementList sortBy={sort} hideOptionsPicker />
+        <div className="min-w-0 w-full">
+          <header className="mb-6 rounded-2xl border border-grey-20 bg-white p-5 shadow-sm sm:p-8">
+            <p className="brand-eyebrow">SMBB</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              {collection.title}
+            </h1>
+          </header>
+          <div className="rounded-2xl border border-grey-20 bg-white p-4 shadow-sm sm:p-6">
+            <Suspense
+              fallback={
+                <SkeletonProductGrid
+                  numberOfProducts={collection.products?.length}
+                />
+              }
+            >
+              <PaginatedProducts
+                sortBy={sort}
+                page={pageNumber}
+                collectionId={collection.id}
+                countryCode={countryCode}
+                optionValueIds={optionValueIds}
+              />
+            </Suspense>
+          </div>
         </div>
-        <Suspense
-          fallback={
-            <SkeletonProductGrid
-              numberOfProducts={collection.products?.length}
-            />
-          }
-        >
-          <PaginatedProducts
-            sortBy={sort}
-            page={pageNumber}
-            collectionId={collection.id}
-            countryCode={countryCode}
-            optionValueIds={optionValueIds}
-          />
-        </Suspense>
       </div>
     </div>
   )

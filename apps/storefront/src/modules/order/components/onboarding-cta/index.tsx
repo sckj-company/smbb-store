@@ -1,27 +1,41 @@
 "use client"
 
+import { CheckCircle2 } from "lucide-react"
+
 import { resetOnboardingState } from "@lib/data/onboarding"
-import { Button, Container, Text } from "@modules/common/components/ui"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 const OnboardingCta = ({ orderId }: { orderId: string }) => {
+  const idioma = useIdioma()
+
   return (
-    <Container className="max-w-4xl h-full bg-ui-bg-subtle w-full">
-      <div className="flex flex-col gap-y-4 center p-4 md:items-center">
-        <Text className="text-ui-fg-base text-xl">
-          Your test order was successfully created! 🎉
-        </Text>
-        <Text className="text-ui-fg-subtle text-small-regular">
-          You can now complete setting up your store in the admin.
-        </Text>
-        <Button
-          className="w-fit"
-          size="large"
+    <div className="w-full max-w-4xl rounded-2xl border border-green-200 bg-green-50 p-5">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <CheckCircle2
+            size={20}
+            className="mt-0.5 shrink-0 text-green-700"
+            aria-hidden
+          />
+          <div>
+            <p className="text-sm font-semibold text-green-900">
+              {t(idioma, "pedido_teste")}
+            </p>
+            <p className="mt-1 text-sm text-green-800">
+              {t(idioma, "pedido_teste_texto")}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
           onClick={() => resetOnboardingState(orderId)}
+          className="btn-primary shrink-0"
         >
-          Complete setup in admin
-        </Button>
+          {t(idioma, "configuracao_admin")}
+        </button>
       </div>
-    </Container>
+    </div>
   )
 }
 

@@ -1,5 +1,6 @@
-import { Text, clx } from "@modules/common/components/ui"
+import { clx } from "@modules/common/components/ui"
 import * as AccordionPrimitive from "@radix-ui/react-accordion"
+import { Plus } from "lucide-react"
 import React from "react"
 
 type AccordionItemProps = AccordionPrimitive.AccordionItemProps & {
@@ -46,37 +47,25 @@ const Item: React.FC<AccordionItemProps> = ({
   return (
     <AccordionPrimitive.Item
       {...props}
-      className={clx(
-        "border-grey-20 group border-t last:mb-0 last:border-b",
-        "py-3",
-        className
-      )}
+      className={clx("group border-b border-grey-20", className)}
     >
-      <AccordionPrimitive.Header className="px-1">
-        <div className="flex flex-col">
-          <div className="flex w-full items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Text className="text-ui-fg-subtle text-sm">{title}</Text>
-            </div>
-            <AccordionPrimitive.Trigger>
-              {customTrigger || <MorphingTrigger />}
-            </AccordionPrimitive.Trigger>
-          </div>
-          {subtitle && (
-            <Text as="span" className="mt-1 text-sm">
-              {subtitle}
-            </Text>
-          )}
-        </div>
+      <AccordionPrimitive.Header>
+        <AccordionPrimitive.Trigger className="flex w-full items-center justify-between gap-4 py-4 text-left focus-brand">
+          <span className="text-sm font-semibold text-ink">{title}</span>
+          {customTrigger || <MorphingTrigger />}
+        </AccordionPrimitive.Trigger>
+        {subtitle && (
+          <span className="block pb-2 text-sm text-grey-60">{subtitle}</span>
+        )}
       </AccordionPrimitive.Header>
       <AccordionPrimitive.Content
         forceMount={forceMountContent}
         className={clx(
-          "radix-state-closed:animate-accordion-close radix-state-open:animate-accordion-open radix-state-closed:pointer-events-none px-1"
+          "radix-state-closed:animate-accordion-close radix-state-open:animate-accordion-open radix-state-closed:pointer-events-none"
         )}
       >
-        <div className="inter-base-regular group-radix-state-closed:animate-accordion-close">
-          {description && <Text>{description}</Text>}
+        <div className="group-radix-state-closed:animate-accordion-close">
+          {description && <p className="text-sm text-grey-60">{description}</p>}
           <div className="w-full">{children}</div>
         </div>
       </AccordionPrimitive.Content>
@@ -88,12 +77,12 @@ Accordion.Item = Item
 
 const MorphingTrigger = () => {
   return (
-    <div className="text-grey-90 hover:bg-grey-5 active:bg-grey-5 active:text-violet-60 focus:border-violet-60 disabled:text-grey-30 bg-transparent disabled:bg-transparent rounded-rounded group relative p-[6px]">
-      <div className="h-5 w-5">
-        <span className="bg-grey-50 rounded-circle group-radix-state-open:rotate-90 absolute inset-y-[31.75%] left-[48%] right-1/2 w-[1.5px] duration-300" />
-        <span className="bg-grey-50 rounded-circle group-radix-state-open:rotate-90 group-radix-state-open:left-1/2 group-radix-state-open:right-1/2 absolute inset-x-[31.75%] top-[48%] bottom-1/2 h-[1.5px] duration-300" />
-      </div>
-    </div>
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-100">
+      <Plus
+        size={16}
+        className="transition-transform duration-300 group-data-[state=open]:rotate-45"
+      />
+    </span>
   )
 }
 

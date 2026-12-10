@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { Suspense } from "react"
+import { ClipboardList, Store, Wrench } from "lucide-react"
 
 import { ShoppingCart } from "@medusajs/icons"
 import { getIdioma } from "@lib/i18n/idioma"
@@ -10,65 +11,62 @@ import CartButton from "@modules/layout/components/cart-button"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
 
-export default async function Nav() {
+const DESKTOP_LINKS = [
+  { chave: "inicio", href: "/" },
+  { chave: "loja", href: "/catalogo", icon: Store },
+  { chave: "manutencao", href: "/servicos/manutencao", icon: Wrench },
+  { chave: "pedidos", href: "/pedidos", icon: ClipboardList },
+] as const
+
+export default async function Nav({ className }: { className?: string }) {
   const idioma = await getIdioma()
 
   return (
-    <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-brand-50 border-brand-100">
-        <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
-          <div className="flex-1 basis-0 h-full flex items-center gap-x-2 small:gap-x-6">
-            <div className="h-full">
+    <div className={`sticky inset-x-0 top-0 z-50 ${className ?? ""}`}>
+      <header className="relative border-b border-grey-10 bg-white/90 backdrop-blur-xl">
+        <nav className="content-container grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 small:h-[72px] small:gap-6">
+          <div className="flex h-full items-center gap-6">
+            <div className="flex h-full items-center small:hidden">
               <SideMenu />
             </div>
-            <div className="hidden small:flex items-center gap-x-6 h-full">
-              <LocalizedClientLink
-                className="hover:text-brand-700 hover:underline decoration-brand-600 underline-offset-4"
-                href="/"
-                data-testid="nav-home-link"
-              >
-                {t(idioma, "inicio")}
-              </LocalizedClientLink>
-              <LocalizedClientLink
-                className="hover:text-brand-700 hover:underline decoration-brand-600 underline-offset-4"
-                href="/servicos"
-                data-testid="nav-services-link"
-              >
-                {t(idioma, "servicos")}
-              </LocalizedClientLink>
-              <LocalizedClientLink
-                className="hover:text-brand-700 hover:underline decoration-brand-600 underline-offset-4"
-                href="/pedidos"
-                data-testid="nav-orders-link"
-              >
-                {t(idioma, "pedidos")}
-              </LocalizedClientLink>
+            <div className="hidden items-center gap-7 small:flex">
+              {DESKTOP_LINKS.map((link) => (
+                <LocalizedClientLink
+                  key={link.href}
+                  href={link.href}
+                  className="relative inline-flex items-center gap-1.5 text-sm font-medium text-grey-60 transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-0 after:rounded-full after:bg-brand-600 after:transition-all after:duration-200 hover:text-ink hover:after:w-full"
+                  data-testid={`nav-${link.chave}-link`}
+                >
+                  {"icon" in link && <link.icon size={16} aria-hidden />}
+                  {t(idioma, link.chave)}
+                </LocalizedClientLink>
+              ))}
             </div>
           </div>
 
-          <div className="flex items-center h-full">
-            <LocalizedClientLink
-              href="/"
-              className="flex items-center h-full"
-              data-testid="nav-store-link"
-            >
-              <Image
-                src="/logo.png"
-                alt="SMBB"
-                width={200}
-                height={65}
-                className="h-8 w-auto small:h-10"
-              />
-            </LocalizedClientLink>
-          </div>
+          <LocalizedClientLink
+            href="/"
+            className="flex items-center justify-center"
+            aria-label="SMBB"
+            data-testid="nav-store-link"
+          >
+            <Image
+              src="/logo.png"
+              alt="SMBB"
+              width={200}
+              height={65}
+              priority
+              className="h-8 w-auto small:h-9"
+            />
+          </LocalizedClientLink>
 
-          <div className="flex items-center gap-x-2 h-full flex-1 basis-0 justify-end small:gap-x-6">
+          <div className="flex items-center justify-end gap-3 text-grey-60 small:gap-5">
             <SeletorIdioma atual={idioma} rotulo={t(idioma, "idioma")} />
             <Search />
             <Suspense
               fallback={
                 <LocalizedClientLink
-                  className="relative flex h-9 items-center gap-2 rounded-lg px-2 text-brand-700"
+                  className="relative flex h-9 items-center gap-2 rounded-lg px-1.5 text-grey-60 transition-colors hover:text-brand-700"
                   href="/cart"
                   aria-label={`${t(idioma, "carrinho")} (0)`}
                   data-testid="nav-cart-link"

@@ -28,11 +28,11 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   return (
     <Container
       className={clx(
-        "relative w-full overflow-hidden rounded-xl border border-brand-100 bg-grey-5 p-4 shadow-elevation-card-rest transition-all duration-300 ease-in-out group-hover:-translate-y-0.5 group-hover:border-brand-300 group-hover:shadow-elevation-card-hover",
+        "relative w-full overflow-hidden rounded-2xl border border-grey-20 bg-white p-4 transition-all duration-300 ease-in-out group-hover:-translate-y-0.5 group-hover:border-brand-200 group-hover:shadow-lg",
         className,
         {
-          "aspect-[11/14]": isFeatured,
-          "aspect-[9/16]": !isFeatured && size !== "square",
+          "aspect-[4/3]": isFeatured,
+          "aspect-square": !isFeatured && size !== "square",
           "aspect-[1/1]": size === "square",
           "w-[180px]": size === "small",
           "w-[290px]": size === "medium",
@@ -56,7 +56,7 @@ const ImageOrPlaceholder = ({
     <Image
       src={image}
       alt={alt ?? ""}
-      className="absolute inset-0 object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+      className="absolute inset-0 object-contain object-center p-5 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
       draggable={false}
       quality={50}
       sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"

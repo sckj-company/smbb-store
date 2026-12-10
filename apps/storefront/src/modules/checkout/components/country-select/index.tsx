@@ -1,5 +1,9 @@
+"use client"
+
 import { forwardRef, useImperativeHandle, useMemo, useRef } from "react"
 
+import { t } from "@lib/i18n/dicionario"
+import { useIdioma } from "@lib/i18n/use-idioma"
 import NativeSelect, {
   NativeSelectProps,
 } from "@modules/common/components/native-select"
@@ -10,7 +14,8 @@ const CountrySelect = forwardRef<
   NativeSelectProps & {
     region?: HttpTypes.StoreRegion
   }
->(({ placeholder = "Country", region, defaultValue, ...props }, ref) => {
+>(({ placeholder, region, defaultValue, ...props }, ref) => {
+  const idioma = useIdioma()
   const innerRef = useRef<HTMLSelectElement>(null)
 
   useImperativeHandle<HTMLSelectElement | null, HTMLSelectElement | null>(
@@ -32,7 +37,7 @@ const CountrySelect = forwardRef<
   return (
     <NativeSelect
       ref={innerRef}
-      placeholder={placeholder}
+      placeholder={placeholder ?? t(idioma, "selecione_pais")}
       defaultValue={defaultValue}
       {...props}
     >

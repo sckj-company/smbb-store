@@ -1,39 +1,60 @@
 services:
-  medusa:
-    build: .
-    container_name: medusa_backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     ports:
-      - "9000:9000"
+      - "${BACKEND_PORT:-9000}:9000"
     environment:
-      - NODE_ENV=production
-      - DATABASE_URL=postgres://medusa:${POSTGRES_PASSWORD}@postgres:5432/medusa
-      - REDIS_URL=redis://redis:6379
-      - JWT_SECRET=${JWT_SECRET}
-      - COOKIE_SECRET=${COOKIE_SECRET}
-      - STORE_CORS=${STORE_CORS}
-      - ADMIN_CORS=${ADMIN_CORS}
-      - AUTH_CORS=${AUTH_CORS}
+      NODE_ENV: production
+      PORT: 9000
+      DATABASE_URL: postgres://medusa:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/medusa
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      COOKIE_SECRET: ${COOKIE_SECRET:?Set COOKIE_SECRET in .env}
+      STORE_CORS: ${STORE_CORS:?Set STORE_CORS in .env}
+      ADMIN_CORS: ${ADMIN_CORS:?Set ADMIN_CORS in .env}
+      AUTH_CORS: ${AUTH_CORS:?Set AUTH_CORS in .env}
+    networks:
+      - medusa_network
+
+  storefront:
+    build:
+      context: .
+      dockerfile: Dockerfile.storefront
+      args:
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${NEXT_PUBLIC_MEDUSA_BACKEND_URL:?Set NEXT_PUBLIC_MEDUSA_BACKEND_URL in .env}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:?Set NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY in .env}
+        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:?Set NEXT_PUBLIC_BASE_URL in .env}
+        NEXT_PUBLIC_DEFAULT_REGION: ${NEXT_PUBLIC_DEFAULT_REGION:-pt}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${STOREFRONT_PORT:-5320}:8000"
+    environment:
+      NODE_ENV: production
+      PORT: 8000
     networks:
       - medusa_network
 
   postgres:
     image: postgres:16-alpine
-    container_name: medusa_postgres
     restart: unless-stopped
     environment:
-      - POSTGRES_DB=medusa
-      - POSTGRES_USER=medusa
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      POSTGRES_DB: medusa
+      POSTGRES_USER: medusa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U medusa"]
+      test: ["CMD-SHELL", "pg_isready -U medusa -d medusa"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -42,10 +63,14 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: medusa_redis
     restart: unless-stopped
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - medusa_network
 

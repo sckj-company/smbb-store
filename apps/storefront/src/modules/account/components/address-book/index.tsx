@@ -11,16 +11,20 @@ type AddressBookProps = {
 
 const AddressBook: React.FC<AddressBookProps> = ({ customer, region }) => {
   const { addresses } = customer
+
   return (
-    <div className="w-full">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 mt-4">
-        <AddAddress region={region} addresses={addresses} />
-        {addresses.map((address) => {
-          return (
-            <EditAddress region={region} address={address} key={address.id} />
-          )
-        })}
-      </div>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <AddAddress region={region} addresses={addresses} />
+      {[...addresses]
+        .sort((a, b) => Number(!!b.is_default_shipping) - Number(!!a.is_default_shipping))
+        .map((address) => (
+          <EditAddress
+            region={region}
+            address={address}
+            isActive={address.is_default_shipping || address.is_default_billing}
+            key={address.id}
+          />
+        ))}
     </div>
   )
 }

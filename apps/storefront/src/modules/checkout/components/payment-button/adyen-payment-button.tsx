@@ -24,6 +24,7 @@ const environment =
 type AdyenPaymentButtonProps = {
   cart: HttpTypes.StoreCart
   notReady: boolean
+  label?: string
   "data-testid"?: string
 }
 
@@ -32,6 +33,7 @@ type AdyenPaymentButtonProps = {
 const AdyenPaymentButton = ({
   cart,
   notReady,
+  label,
   "data-testid": dataTestId,
 }: AdyenPaymentButtonProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -144,7 +146,7 @@ const AdyenPaymentButton = ({
   if (notReady) {
     return (
       <Button disabled size="large" data-testid={dataTestId}>
-        Place order
+        {label ?? "Place order"}
       </Button>
     )
   }

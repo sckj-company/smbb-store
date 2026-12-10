@@ -1,20 +1,31 @@
-import FormularioManutencao from "@modules/servicos/formulario-manutencao"
+import type { Metadata } from "next"
+
+import PaginaServico from "@modules/servicos/pagina-servico"
 import { getIdioma } from "@lib/i18n/idioma"
 import { t } from "@lib/i18n/dicionario"
 
-export const metadata = {
-  title: "Preventiva e Corretiva",
+export async function generateMetadata(): Promise<Metadata> {
+  const idioma = await getIdioma()
+  return {
+    title: t(idioma, "preventiva"),
+    description: t(idioma, "preventiva_texto"),
+  }
 }
 
 export default async function PreventivaCorretivaPage() {
   const idioma = await getIdioma()
 
   return (
-    <div className="mx-auto max-w-xl px-6 py-12">
-      <h1 className="mb-8 border-l-4 border-brand-600 pl-4 text-3xl font-semibold text-ink">
-        {t(idioma, "preventiva")}
-      </h1>
-      <FormularioManutencao tipo="preventiva_corretiva" idioma={idioma} />
-    </div>
+    <PaginaServico
+      idioma={idioma}
+      tipo="preventiva_corretiva"
+      titulo="preventiva"
+      descricao="preventiva_texto"
+      bullets={[
+        "preventiva_bullet_1",
+        "preventiva_bullet_2",
+        "preventiva_bullet_3",
+      ]}
+    />
   )
 }

@@ -2,6 +2,7 @@
 
 import { Popover, PopoverPanel, Transition } from "@headlessui/react"
 import { XMark } from "@medusajs/icons"
+import { ClipboardList, Store, Wrench } from "lucide-react"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Text, clx } from "@modules/common/components/ui"
 import { useParams, usePathname } from "next/navigation"
@@ -11,9 +12,9 @@ import { t } from "@lib/i18n/dicionario"
 
 const ITENS = [
   { chave: "inicio", href: "/" },
-  { chave: "servicos", href: "/servicos" },
-  { chave: "catalogo", href: "/catalogo" },
-  { chave: "pedidos", href: "/pedidos" },
+  { chave: "loja", href: "/catalogo", icon: Store },
+  { chave: "manutencao", href: "/servicos/manutencao", icon: Wrench },
+  { chave: "pedidos", href: "/pedidos", icon: ClipboardList },
   { chave: "carrinho", href: "/cart" },
 ] as const
 
@@ -38,8 +39,10 @@ const SideMenu = () => {
               </div>
 
               {open && (
-                <div
-                  className="fixed inset-0 z-[50] bg-ink/40 pointer-events-auto"
+                <button
+                  type="button"
+                  aria-label={t(idioma, "fechar_menu")}
+                  className="fixed inset-0 z-[50] cursor-default bg-ink/45 backdrop-blur-[2px]"
                   onClick={close}
                   data-testid="side-menu-backdrop"
                 />
@@ -55,29 +58,33 @@ const SideMenu = () => {
                 leaveFrom="opacity-100 backdrop-blur-2xl"
                 leaveTo="opacity-0"
               >
-                <PopoverPanel className="flex flex-col absolute w-full pr-4 sm:pr-0 sm:w-1/3 2xl:w-1/4 sm:min-w-min h-[calc(100vh-1rem)] z-[51] inset-x-0 text-sm text-white m-2 backdrop-blur-2xl">
+                <PopoverPanel className="fixed inset-y-3 left-3 z-[51] flex w-[min(88vw,360px)] flex-col text-sm text-white">
                   <div
                     data-testid="nav-menu-popup"
-                    className="flex flex-col h-full bg-brand-900/85 backdrop-blur-xl rounded-rounded justify-between p-6"
+                    className="flex h-full flex-col justify-between rounded-2xl bg-brand-900 p-6 shadow-2xl"
                   >
-                    <div className="flex justify-end" id="xmark">
+                    <div className="flex justify-end">
                       <button
                         data-testid="close-menu-button"
                         onClick={close}
                         aria-label={t(idioma, "fechar_menu")}
+                        className="focus-brand flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
                       >
                         <XMark />
                       </button>
                     </div>
-                    <ul className="flex flex-col gap-6 items-start justify-start">
+                    <ul className="flex flex-col items-start justify-start gap-3">
                       {ITENS.map((item) => {
-                        const ativo = pathname === `/${countryCode}${item.href}`
+                        const rota = `/${countryCode}${item.href}`
+                        const ativo =
+                          pathname === rota || pathname.startsWith(`${rota}/`)
+                        const Icone = "icon" in item ? item.icon : undefined
                         return (
                           <li key={item.href}>
                             <LocalizedClientLink
                               href={item.href}
                               className={clx(
-                                "text-3xl leading-10 transition-colors",
+                                "flex min-h-12 items-center gap-3 text-2xl font-medium leading-10 transition-colors",
                                 ativo
                                   ? "text-brand-300"
                                   : "text-white hover:text-brand-300"
@@ -85,6 +92,7 @@ const SideMenu = () => {
                               onClick={close}
                               data-testid={`${item.chave}-link`}
                             >
+                              {Icone && <Icone size={22} aria-hidden />}
                               {t(idioma, item.chave)}
                             </LocalizedClientLink>
                           </li>

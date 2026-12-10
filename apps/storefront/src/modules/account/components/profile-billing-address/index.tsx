@@ -8,6 +8,8 @@ import NativeSelect from "@modules/common/components/native-select"
 import { addCustomerAddress, updateCustomerAddress } from "@lib/data/customer"
 import { HttpTypes } from "@medusajs/types"
 import AccountInfo from "../account-info"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 type MyInformationProps = {
   customer: HttpTypes.StoreCustomer
@@ -18,6 +20,8 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
   customer,
   regions,
 }) => {
+  const idioma = useIdioma()
+
   const regionOptions = useMemo(() => {
     return (
       regions
@@ -63,7 +67,11 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
 
   const currentInfo = useMemo(() => {
     if (!billingAddress) {
-      return "No billing address"
+      return (
+        <span className="text-grey-60">
+          {t(idioma, "sem_morada_faturacao")}
+        </span>
+      )
     }
 
     const country =
@@ -72,11 +80,11 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
       )?.label || billingAddress.country_code?.toUpperCase()
 
     return (
-      <div className="flex flex-col font-semibold" data-testid="current-info">
+      <div className="flex flex-col text-sm font-medium" data-testid="current-info">
         <span>
           {billingAddress.first_name} {billingAddress.last_name}
         </span>
-        <span>{billingAddress.company}</span>
+        {billingAddress.company && <span>{billingAddress.company}</span>}
         <span>
           {billingAddress.address_1}
           {billingAddress.address_2 ? `, ${billingAddress.address_2}` : ""}
@@ -87,30 +95,30 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
         <span>{country}</span>
       </div>
     )
-  }, [billingAddress, regionOptions])
+  }, [billingAddress, regionOptions, idioma])
 
   return (
     <form action={formAction} onReset={() => clearState()} className="w-full">
       <input type="hidden" name="addressId" value={billingAddress?.id} />
       <AccountInfo
-        label="Billing address"
+        label={t(idioma, "morada_faturacao")}
         currentInfo={currentInfo}
         isSuccess={successState}
         isError={!!state.error}
         clearState={clearState}
         data-testid="account-billing-address-editor"
       >
-        <div className="grid grid-cols-1 gap-y-2">
-          <div className="grid grid-cols-1 gap-2 xsmall:grid-cols-2 xsmall:gap-x-2">
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-1 gap-3 xsmall:grid-cols-2">
             <Input
-              label="First name"
+              label={t(idioma, "primeiro_nome")}
               name="first_name"
               defaultValue={billingAddress?.first_name || undefined}
               required
               data-testid="billing-first-name-input"
             />
             <Input
-              label="Last name"
+              label={t(idioma, "apelido")}
               name="last_name"
               defaultValue={billingAddress?.last_name || undefined}
               required
@@ -118,43 +126,43 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
             />
           </div>
           <Input
-            label="Company"
+            label={t(idioma, "empresa")}
             name="company"
             defaultValue={billingAddress?.company || undefined}
             data-testid="billing-company-input"
           />
           <Input
-            label="Phone"
+            label={t(idioma, "telefone")}
             name="phone"
-            type="phone"
+            type="tel"
             autoComplete="phone"
             required
             defaultValue={billingAddress?.phone ?? customer?.phone ?? ""}
             data-testid="billing-phone-input"
           />
           <Input
-            label="Address"
+            label={t(idioma, "endereco")}
             name="address_1"
             defaultValue={billingAddress?.address_1 || undefined}
             required
             data-testid="billing-address-1-input"
           />
           <Input
-            label="Apartment, suite, etc."
+            label={t(idioma, "endereco_2")}
             name="address_2"
             defaultValue={billingAddress?.address_2 || undefined}
             data-testid="billing-address-2-input"
           />
-          <div className="grid grid-cols-1 gap-2 xsmall:grid-cols-[144px_1fr] xsmall:gap-x-2">
+          <div className="grid grid-cols-1 gap-3 xsmall:grid-cols-[144px_1fr]">
             <Input
-              label="Postal code"
+              label={t(idioma, "codigo_postal")}
               name="postal_code"
               defaultValue={billingAddress?.postal_code || undefined}
               required
               data-testid="billing-postcal-code-input"
             />
             <Input
-              label="City"
+              label={t(idioma, "cidade")}
               name="city"
               defaultValue={billingAddress?.city || undefined}
               required
@@ -162,7 +170,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
             />
           </div>
           <Input
-            label="Province"
+            label={t(idioma, "provincia")}
             name="province"
             defaultValue={billingAddress?.province || undefined}
             data-testid="billing-province-input"
@@ -173,7 +181,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
             required
             data-testid="billing-country-code-select"
           >
-            <option value="">-</option>
+            <option value="">{t(idioma, "selecionar")}</option>
             {regionOptions.map((option, i) => {
               return (
                 <option key={i} value={option?.value}>

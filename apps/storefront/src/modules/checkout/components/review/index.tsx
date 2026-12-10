@@ -1,12 +1,15 @@
 "use client"
 
-import { Heading, Text, clx } from "@modules/common/components/ui"
-
-import PaymentButton from "../payment-button"
+import { t } from "@lib/i18n/dicionario"
+import { useIdioma } from "@lib/i18n/use-idioma"
 import { useSearchParams } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
 
+import CheckoutStepHeader from "../checkout-step-header"
+import PaymentButton from "../payment-button"
+
 const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
+  const idioma = useIdioma()
   const searchParams = useSearchParams()
 
   const isOpen = searchParams.get("step") === "review"
@@ -21,33 +24,24 @@ const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
     (cart.payment_collection || paidByGiftcard)
 
   return (
-    <div className="bg-white">
-      <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
-          className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
-            {
-              "opacity-50 pointer-events-none select-none": !isOpen,
-            }
-          )}
-        >
-          Review
-        </Heading>
-      </div>
+    <div className="surface-card p-5 sm:p-6">
+      <CheckoutStepHeader
+        step={4}
+        title={t(idioma, "revisao")}
+        dimmed={!isOpen}
+      />
       {isOpen && previousStepsCompleted && (
         <>
-          <div className="flex items-start gap-x-1 w-full mb-6">
-            <div className="w-full">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                By clicking the Place Order button, you confirm that you have
-                read, understand and accept our Terms of Use, Terms of Sale and
-                Returns Policy and acknowledge that you have read Medusa
-                Store&apos;s Privacy Policy.
-              </Text>
-            </div>
+          <div className="mb-6 flex w-full items-start gap-x-1">
+            <p className="text-sm leading-6 text-grey-60">
+              {t(idioma, "revisao_termos")}
+            </p>
           </div>
-          <PaymentButton cart={cart} data-testid="submit-order-button" />
+          <PaymentButton
+            cart={cart}
+            data-testid="submit-order-button"
+            label={t(idioma, "fazer_pedido")}
+          />
         </>
       )}
     </div>

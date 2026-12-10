@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { Clock, MapPin, Phone } from "lucide-react"
 
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
@@ -39,7 +40,7 @@ export default async function Footer() {
   return (
     <footer className="w-full border-t border-brand-900 bg-ink text-white">
       <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-8 xsmall:flex-row xsmall:gap-y-6 items-start justify-between py-12 small:py-40">
+        <div className="flex flex-col gap-y-8 xsmall:flex-row xsmall:gap-y-6 items-start justify-between py-12 small:py-20">
           <div>
             <LocalizedClientLink href="/" className="flex items-center">
               <span className="rounded-lg bg-white px-3 py-2">
@@ -55,6 +56,24 @@ export default async function Footer() {
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
               {t(idioma, "sobre_smbb")}
             </p>
+            <div className="mt-5 space-y-2 text-sm text-white/70">
+              <p className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
+                <span className="whitespace-pre-line">
+                  {t(idioma, "endereco_smbb")}
+                </span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Phone className="h-4 w-4 shrink-0 text-brand-300" />
+                {t(idioma, "telefone_smbb")}
+              </p>
+              <p className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
+                <span className="whitespace-pre-line">
+                  {t(idioma, "horario_smbb")}
+                </span>
+              </p>
+            </div>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid w-full grid-cols-1 xsmall:w-auto xsmall:grid-cols-2 xsmall:gap-y-8 sm:grid-cols-3">
             {productCategories && productCategories.length > 0 && (
@@ -131,7 +150,7 @@ export default async function Footer() {
             </div>
           </div>
         </div>
-        <div className="flex w-full mb-8 small:mb-16 justify-between text-brand-200/70">
+        <div className="mb-0 flex w-full justify-between border-t border-white/10 py-6 text-brand-200/70">
           <Text className="txt-compact-small">
             © {new Date().getFullYear()} SMBB. {t(idioma, "direitos")}
           </Text>

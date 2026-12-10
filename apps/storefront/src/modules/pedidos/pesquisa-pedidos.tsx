@@ -1,6 +1,15 @@
 "use client"
 
 import { useState } from "react"
+import {
+  FileText,
+  PackageSearch,
+  Phone,
+  Search,
+  ShoppingBag,
+  Wrench,
+} from "lucide-react"
+
 import { pesquisarPedidos } from "@lib/data/pedidos"
 import { t, tEstado, type Idioma } from "@lib/i18n/dicionario"
 
@@ -47,6 +56,9 @@ const corDoEstado = (estado: string) => {
 const localeDe = (idioma: Idioma) =>
   idioma === "en" ? "en-GB" : idioma === "zh" ? "zh-CN" : "pt-PT"
 
+const celula =
+  "min-w-0 break-words py-2.5 pr-4 before:mr-2 before:font-medium before:text-grey-50 before:content-[attr(data-label)] small:before:content-none"
+
 export default function PesquisaPedidos({ idioma }: { idioma: Idioma }) {
   const [telefone, setTelefone] = useState("")
   const [telefonePesquisado, setTelefonePesquisado] = useState("")
@@ -64,16 +76,13 @@ export default function PesquisaPedidos({ idioma }: { idioma: Idioma }) {
 
   const Estado = ({ valor }: { valor: string }) => (
     <span
-      className={`inline-block rounded px-2 py-1 text-xs font-medium ${corDoEstado(
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${corDoEstado(
         valor
       )}`}
     >
       {tEstado(idioma, valor)}
     </span>
   )
-
-  const celula =
-    "min-w-0 break-words py-2 pr-4 before:mr-2 before:font-medium before:text-grey-60 before:content-[attr(data-label)] small:before:content-none"
 
   async function pesquisar(e: React.FormEvent) {
     e.preventDefault()
@@ -97,61 +106,112 @@ export default function PesquisaPedidos({ idioma }: { idioma: Idioma }) {
 
   return (
     <div>
-      <form onSubmit={pesquisar} className="mb-8 flex flex-col gap-3 xsmall:flex-row">
-        <input
-          type="tel"
-          required
-          placeholder={t(idioma, "placeholder_telefone")}
-          value={telefone}
-          onChange={(e) => setTelefone(e.target.value)}
-          className="min-w-0 w-full flex-1 rounded border border-brand-200 px-3 py-2 focus-brand"
-        />
-        <button type="submit" disabled={pesquisando} className="btn-primary w-full shrink-0 xsmall:w-auto">
-          {pesquisando ? t(idioma, "a_pesquisar") : t(idioma, "pesquisar")}
-        </button>
+      <form
+        onSubmit={pesquisar}
+        className="surface-card p-4 sm:p-5"
+      >
+        <label
+          htmlFor="pedidos-telefone"
+          className="mb-2 block text-xs font-semibold uppercase tracking-wide text-grey-50"
+        >
+          {t(idioma, "telefone")}
+        </label>
+        <div className="flex flex-col gap-3 xsmall:flex-row">
+          <div className="relative flex-1">
+            <Phone
+              size={17}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-grey-40"
+              aria-hidden
+            />
+            <input
+              id="pedidos-telefone"
+              type="tel"
+              required
+              placeholder={t(idioma, "placeholder_telefone")}
+              value={telefone}
+              onChange={(e) => setTelefone(e.target.value)}
+              className="field h-12 w-full pl-11"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={pesquisando}
+            className="btn-primary h-12 w-full shrink-0 xsmall:w-auto"
+          >
+            <Search size={16} />
+            {pesquisando ? t(idioma, "a_pesquisar") : t(idioma, "pesquisar")}
+          </button>
+        </div>
       </form>
 
-      {erro && <p className="mb-4 text-red-700">{erro}</p>}
+      {erro && (
+        <p
+          role="alert"
+          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          {erro}
+        </p>
+      )}
 
-      {vazio && <p className="text-grey-60">{t(idioma, "sem_resultados")}</p>}
+      {vazio && (
+        <div className="surface-muted mt-6 flex flex-col items-center gap-3 px-6 py-14 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm">
+            <PackageSearch size={26} aria-hidden />
+          </span>
+          <p className="max-w-sm text-sm text-grey-60">
+            {t(idioma, "sem_resultados")}
+          </p>
+        </div>
+      )}
 
       {resultado && resultado.compras.length > 0 && (
-        <div className="mb-10">
-          <h2 className="mb-3 border-l-4 border-brand-600 pl-3 text-xl font-semibold text-ink">
-            {t(idioma, "compras")}
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+        <div className="surface-card mt-6 overflow-hidden">
+          <div className="flex items-center gap-3 border-b border-grey-10 px-5 py-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+              <ShoppingBag size={17} aria-hidden />
+            </span>
+            <h2 className="text-base font-semibold text-ink">
+              {t(idioma, "compras")}
+            </h2>
+            <span className="ml-auto rounded-full bg-grey-10 px-2.5 py-1 text-xs font-semibold text-grey-60">
+              {resultado.compras.length}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto px-5">
+            <table className="w-full border-collapse text-left text-sm">
               <thead className="hidden small:table-header-group">
-                <tr className="border-b border-brand-100 bg-brand-50/60">
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_n")}</th>
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_data")}</th>
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_produtos")}</th>
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_total")}</th>
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_estado")}</th>
-                  <th className="py-2 font-medium text-ink">{t(idioma, "col_fatura")}</th>
+                <tr className="border-b border-grey-20 text-xs uppercase tracking-wide text-grey-50">
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_n")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_data")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_produtos")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_total")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_estado")}</th>
+                  <th className="py-2.5 font-semibold">{t(idioma, "col_fatura")}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-grey-10">
                 {resultado.compras.map((c) => (
                   <tr
                     key={c.id}
-                    className="grid grid-cols-2 gap-x-4 gap-y-1 border-b border-brand-100 py-3 hover:bg-brand-50 small:table-row small:gap-0 small:py-2"
+                    className="grid grid-cols-2 gap-x-4 gap-y-1 py-3 small:table-row small:gap-0 small:py-3"
                   >
                     <td data-label={t(idioma, "col_n")} className={celula}>
-                      #{c.numero}
+                      <span className="font-semibold text-ink">#{c.numero}</span>
                     </td>
                     <td data-label={t(idioma, "col_data")} className={celula}>
                       {data(c.data)}
                     </td>
                     <td
                       data-label={t(idioma, "col_produtos")}
-                      className={`${celula} col-span-2 small:col-auto`}
+                      className={`${celula} col-span-2 text-grey-70 small:col-auto`}
                     >
                       {c.itens}
                     </td>
                     <td data-label={t(idioma, "col_total")} className={celula}>
-                      {dinheiro(c.total, c.moeda)}
+                      <span className="font-semibold text-brand-700">
+                        {dinheiro(c.total, c.moeda)}
+                      </span>
                     </td>
                     <td data-label={t(idioma, "col_estado")} className={celula}>
                       <Estado valor={c.estado} />
@@ -161,11 +221,12 @@ export default function PesquisaPedidos({ idioma }: { idioma: Idioma }) {
                       className={`${celula} col-span-2 small:col-auto`}
                     >
                       <a
-                        className="text-brand-700 underline hover:text-brand-800"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-grey-20 px-3 py-1.5 text-xs font-semibold text-brand-700 transition-colors hover:border-brand-200 hover:bg-brand-50 focus-brand"
                         href={`/api/fatura?id=${encodeURIComponent(
                           c.id
                         )}&telefone=${encodeURIComponent(telefonePesquisado)}`}
                       >
+                        <FileText size={14} aria-hidden />
                         PDF
                       </a>
                     </td>
@@ -178,36 +239,45 @@ export default function PesquisaPedidos({ idioma }: { idioma: Idioma }) {
       )}
 
       {resultado && resultado.servicos.length > 0 && (
-        <div>
-          <h2 className="mb-3 border-l-4 border-brand-600 pl-3 text-xl font-semibold text-ink">
-            {t(idioma, "servicos")}
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+        <div className="surface-card mt-6 overflow-hidden">
+          <div className="flex items-center gap-3 border-b border-grey-10 px-5 py-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+              <Wrench size={17} aria-hidden />
+            </span>
+            <h2 className="text-base font-semibold text-ink">
+              {t(idioma, "servicos")}
+            </h2>
+            <span className="ml-auto rounded-full bg-grey-10 px-2.5 py-1 text-xs font-semibold text-grey-60">
+              {resultado.servicos.length}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto px-5">
+            <table className="w-full border-collapse text-left text-sm">
               <thead className="hidden small:table-header-group">
-                <tr className="border-b border-brand-100 bg-brand-50/60">
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_ref")}</th>
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_data")}</th>
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_servico")}</th>
-                  <th className="py-2 pr-4 font-medium text-ink">{t(idioma, "col_extintor")}</th>
-                  <th className="py-2 font-medium text-ink">{t(idioma, "col_estado")}</th>
+                <tr className="border-b border-grey-20 text-xs uppercase tracking-wide text-grey-50">
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_ref")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_data")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_servico")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t(idioma, "col_extintor")}</th>
+                  <th className="py-2.5 font-semibold">{t(idioma, "col_estado")}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-grey-10">
                 {resultado.servicos.map((s) => (
                   <tr
                     key={s.ref}
-                    className="grid grid-cols-2 gap-x-4 gap-y-1 border-b border-brand-100 py-3 hover:bg-brand-50 small:table-row small:gap-0 small:py-2"
+                    className="grid grid-cols-2 gap-x-4 gap-y-1 py-3 small:table-row small:gap-0 small:py-3"
                   >
                     <td data-label={t(idioma, "col_ref")} className={celula}>
-                      {s.ref}
+                      <span className="font-semibold text-ink">{s.ref}</span>
                     </td>
                     <td data-label={t(idioma, "col_data")} className={celula}>
                       {data(s.data)}
                     </td>
                     <td
                       data-label={t(idioma, "col_servico")}
-                      className={`${celula} col-span-2 small:col-auto`}
+                      className={`${celula} col-span-2 text-grey-70 small:col-auto`}
                     >
                       {s.servico === "Recarga de extintor"
                         ? t(idioma, "recarga")

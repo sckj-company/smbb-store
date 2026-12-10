@@ -65,16 +65,16 @@ The fastest way to get started is deploying with [Medusa Cloud](https://cloud.me
 
 > **Prerequisites:**
 >
-> - [Node.js](https://nodejs.org/) v22.22+
+> - [Node.js](https://nodejs.org/) v22.23.4+
 > - [PostgreSQL](https://www.postgresql.org/) v15+
-> - [pnpm](https://pnpm.io/) v10+
+> - npm v11.20.0
 
 1. Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/medusajs/dtc-starter.git
-cd dtc-starter
-pnpm install
+git clone https://github.com/sckj-company/smbb-store.git
+cd smbb-store
+npm ci
 ```
 
 2. Set up environment variables for the backend:
@@ -87,28 +87,28 @@ cp apps/backend/.env.template apps/backend/.env
 
 ```bash
 # Replace with actual database URL, make sure the database exists.
-DATABASE_URL=postgres://postgres:@localhost:5432/medusa-dtc-starter
+DATABASE_URL=postgres://medusa:CHANGE_ME@localhost:5432/medusa-backend
 ```
 
 4. Run migrations (this also seeds initial store data):
 
 ```bash
 cd apps/backend
-pnpm medusa db:migrate
+npm exec medusa db:migrate
 ```
 
 5. Add admin user:
 
 ```bash
 cd apps/backend
-pnpm medusa user -e admin@test.com -p supersecret
+npm exec medusa user -e admin@example.com -p 'use-a-unique-password'
 ```
 
 6. Start Medusa backend:
 
 ```bash
 cd apps/backend
-pnpm dev
+npm run dev
 ```
 
 7. Open the admin dashboard at `localhost:9000/app` and log in. Retrieve your publishable API key at Settings > Publishable API key.
@@ -122,22 +122,22 @@ cp apps/storefront/.env.template apps/storefront/.env.local
 9. Update `apps/storefront/.env.local` with your Medusa publishable API key:
 
 ```bash
-NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_6c3...
+NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_replace_with_store_publishable_key
 ```
 
 10. Start the storefront:
 
 ```bash
 cd apps/storefront
-pnpm dev
+npm run dev
 ```
 
-The storefront runs on `http://localhost:8000`.
+The development storefront runs on `http://localhost:8001`.
 
 You can also start both the backend and storefront from the root:
 
 ```bash
-pnpm dev
+npm run dev
 ```
 
 ## Project Structure
@@ -174,8 +174,8 @@ The storefront is configured via environment variables in `apps/storefront/.env.
 |----------|-------------|---------|
 | `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | Publishable API key from your Medusa backend | — |
 | `NEXT_PUBLIC_MEDUSA_BACKEND_URL` | URL of your Medusa backend | `http://localhost:9000` |
-| `NEXT_PUBLIC_DEFAULT_REGION` | Default region country code | `dk` |
-| `NEXT_PUBLIC_BASE_URL` | Base URL of the storefront | `https://localhost:8000` |
+| `NEXT_PUBLIC_DEFAULT_REGION` | Default region country code | `pt` |
+| `NEXT_PUBLIC_BASE_URL` | Base URL of the storefront | `http://localhost:8001` |
 | `NEXT_PUBLIC_STRIPE_KEY` | Stripe publishable key (optional) | — |
 | `NEXT_PUBLIC_ADYEN_CLIENT_KEY` | Adyen client key (optional), when the Adyen payment provider is registered in the backend | — |
 | `NEXT_PUBLIC_ADYEN_ENVIRONMENT` | Adyen environment, `test` or `live` (optional) | `test` |
@@ -186,3 +186,40 @@ The storefront is configured via environment variables in `apps/storefront/.env.
 - [Medusa Cloud](https://cloud.medusajs.com)
 - [Build with AI agents](https://docs.medusajs.com/learn/introduction/build-with-llms-ai)
 - [Medusa docs for LLMs (`llms.txt`)](https://docs.medusajs.com/llms.txt)
+
+## Deploying on a VPS with Docker
+
+The Compose stack runs PostgreSQL, Redis, the Medusa backend, and the Next.js storefront. It publishes the storefront on port `5320` and the backend/admin on port `9000`; PostgreSQL and Redis are only reachable inside the Docker network.
+
+1. Copy `.env.example` to `.env` on the VPS and replace all secret placeholders with unique random values. Set the public URLs and CORS origins to match the VPS. Do not commit `.env`.
+2. Build and start the database and cache, then run migrations and start the backend:
+
+   ```bash
+   docker compose up -d postgres redis
+   docker compose run --rm --build --no-deps backend npx medusa db:migrate
+   docker compose up -d --build backend
+   ```
+
+3. Create an admin user with `docker compose exec backend npx medusa user -e admin@your-domain.tld -p 'use-a-unique-password'`, then open the backend dashboard and create or retrieve a publishable key.
+4. Put that key in `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` in `.env`, then build and start the storefront:
+
+   ```bash
+   docker compose up -d --build storefront
+   docker compose logs -f backend storefront
+   ```
+
+For the example VPS IP, the storefront is at `http://2.29.174.170:5320` and the backend/admin at `http://2.29.174.170:9000/app`. Configure the VPS firewall to allow these application ports. Before accepting real customer or payment traffic, put both services behind a TLS reverse proxy and update the `.env` URLs and CORS origins to HTTPS.
+
+The storefront URL, backend URL, publishable key, and default region are build-time values; rebuild the storefront whenever they change.
+
+### Updating an existing VPS
+
+Back up the database to a location outside this repository before applying updates. Then pull the reviewed GitHub changes, run migrations, and rebuild the application containers:
+
+```bash
+git pull --ff-only
+docker compose run --rm --build --no-deps backend npx medusa db:migrate
+docker compose up -d --build backend storefront
+```
+
+The SQL database dump is intentionally excluded from Git and Docker build contexts. Keep backups outside the repository and protect them as production data.

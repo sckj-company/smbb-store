@@ -1,20 +1,27 @@
-import FormularioManutencao from "@modules/servicos/formulario-manutencao"
+import type { Metadata } from "next"
+
+import PaginaServico from "@modules/servicos/pagina-servico"
 import { getIdioma } from "@lib/i18n/idioma"
 import { t } from "@lib/i18n/dicionario"
 
-export const metadata = {
-  title: "Recarga de Extintores",
+export async function generateMetadata(): Promise<Metadata> {
+  const idioma = await getIdioma()
+  return {
+    title: t(idioma, "recarga"),
+    description: t(idioma, "recarga_texto"),
+  }
 }
 
 export default async function RecargaPage() {
   const idioma = await getIdioma()
 
   return (
-    <div className="mx-auto max-w-xl px-6 py-12">
-      <h1 className="mb-8 border-l-4 border-brand-600 pl-4 text-3xl font-semibold text-ink">
-        {t(idioma, "recarga")}
-      </h1>
-      <FormularioManutencao tipo="recarga" idioma={idioma} />
-    </div>
+    <PaginaServico
+      idioma={idioma}
+      tipo="recarga"
+      titulo="recarga"
+      descricao="recarga_texto"
+      bullets={["recarga_bullet_1", "recarga_bullet_2", "recarga_bullet_3"]}
+    />
   )
 }

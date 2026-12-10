@@ -1,18 +1,20 @@
 "use client"
 
-import React, { useEffect, useActionState } from "react";
+import React, { useEffect, useActionState } from "react"
 
 import Input from "@modules/common/components/input"
 
 import AccountInfo from "../account-info"
 import { HttpTypes } from "@medusajs/types"
-// import { updateCustomer } from "@lib/data/customer"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 type MyInformationProps = {
   customer: HttpTypes.StoreCustomer
 }
 
 const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
+  const idioma = useIdioma()
   const [successState, setSuccessState] = React.useState(false)
 
   // TODO: It seems we don't support updating emails now?
@@ -21,7 +23,6 @@ const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
     _formData: FormData
   ) => {
     try {
-      // email: formData.get("email") as string
       return { success: true, error: null }
     } catch (error) {
       return { success: false, error: String(error) }
@@ -44,17 +45,17 @@ const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
   return (
     <form action={formAction} className="w-full">
       <AccountInfo
-        label="Email"
-        currentInfo={`${customer.email}`}
+        label={t(idioma, "email")}
+        currentInfo={customer.email}
         isSuccess={successState}
         isError={!!state.error}
         errorMessage={state.error || undefined}
         clearState={clearState}
         data-testid="account-email-editor"
       >
-        <div className="grid grid-cols-1 gap-y-2">
+        <div className="grid grid-cols-1 gap-3">
           <Input
-            label="Email"
+            label={t(idioma, "email")}
             name="email"
             type="email"
             autoComplete="email"

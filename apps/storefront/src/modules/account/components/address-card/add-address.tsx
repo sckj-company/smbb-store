@@ -1,7 +1,6 @@
 "use client"
 
-import { Plus } from "@medusajs/icons"
-import { Button, Heading } from "@modules/common/components/ui"
+import { Plus } from "lucide-react"
 import { useActionState, useEffect, useState } from "react"
 
 import { addCustomerAddress } from "@lib/data/customer"
@@ -11,6 +10,8 @@ import CountrySelect from "@modules/checkout/components/country-select"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
 import Modal from "@modules/common/components/modal"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 const AddAddress = ({
   region,
@@ -18,6 +19,7 @@ const AddAddress = ({
   region: HttpTypes.StoreRegion
   addresses: HttpTypes.StoreCustomerAddress[]
 }) => {
+  const idioma = useIdioma()
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
 
@@ -47,113 +49,129 @@ const AddAddress = ({
   return (
     <>
       <button
-        className="border border-ui-border-base rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between"
+        type="button"
+        className="group flex min-h-[220px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-grey-30 bg-white p-5 text-center transition-colors hover:border-brand-400 hover:bg-brand-50/40 focus-brand"
         onClick={open}
         data-testid="add-address-button"
       >
-        <span className="text-base-semi">New address</span>
-        <Plus />
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white">
+          <Plus size={22} aria-hidden />
+        </span>
+        <span className="text-sm font-semibold text-ink">
+          {t(idioma, "nova_morada")}
+        </span>
       </button>
 
-      <Modal isOpen={state} close={close} data-testid="add-address-modal">
+      <Modal
+        isOpen={state}
+        close={close}
+        size="large"
+        data-testid="add-address-modal"
+      >
         <Modal.Title>
-          <Heading className="mb-2">Add address</Heading>
+          <h2 className="text-lg font-semibold text-ink">
+            {t(idioma, "adicionar_morada")}
+          </h2>
         </Modal.Title>
         <form action={formAction}>
           <Modal.Body>
-            <div className="flex flex-col gap-y-2">
-              <div className="grid grid-cols-1 gap-2 xsmall:grid-cols-2 xsmall:gap-x-2">
+            <div className="mt-4 max-h-[60vh] w-full overflow-y-auto pr-1">
+              <div className="flex flex-col gap-3">
+                <div className="grid grid-cols-1 gap-3 xsmall:grid-cols-2">
+                  <Input
+                    label={t(idioma, "primeiro_nome")}
+                    name="first_name"
+                    required
+                    autoComplete="given-name"
+                    data-testid="first-name-input"
+                  />
+                  <Input
+                    label={t(idioma, "apelido")}
+                    name="last_name"
+                    required
+                    autoComplete="family-name"
+                    data-testid="last-name-input"
+                  />
+                </div>
                 <Input
-                  label="First name"
-                  name="first_name"
-                  required
-                  autoComplete="given-name"
-                  data-testid="first-name-input"
+                  label={t(idioma, "empresa")}
+                  name="company"
+                  autoComplete="organization"
+                  data-testid="company-input"
                 />
                 <Input
-                  label="Last name"
-                  name="last_name"
+                  label={t(idioma, "endereco")}
+                  name="address_1"
                   required
-                  autoComplete="family-name"
-                  data-testid="last-name-input"
+                  autoComplete="address-line1"
+                  data-testid="address-1-input"
+                />
+                <Input
+                  label={t(idioma, "endereco_2")}
+                  name="address_2"
+                  autoComplete="address-line2"
+                  data-testid="address-2-input"
+                />
+                <div className="grid grid-cols-1 gap-3 xsmall:grid-cols-[144px_1fr]">
+                  <Input
+                    label={t(idioma, "codigo_postal")}
+                    name="postal_code"
+                    required
+                    autoComplete="postal-code"
+                    data-testid="postal-code-input"
+                  />
+                  <Input
+                    label={t(idioma, "cidade")}
+                    name="city"
+                    required
+                    autoComplete="locality"
+                    data-testid="city-input"
+                  />
+                </div>
+                <Input
+                  label={t(idioma, "provincia")}
+                  name="province"
+                  autoComplete="address-level1"
+                  data-testid="state-input"
+                />
+                <CountrySelect
+                  region={region}
+                  name="country_code"
+                  required
+                  autoComplete="country"
+                  data-testid="country-select"
+                />
+                <Input
+                  label={t(idioma, "telefone")}
+                  name="phone"
+                  autoComplete="phone"
+                  data-testid="phone-input"
                 />
               </div>
-              <Input
-                label="Company"
-                name="company"
-                autoComplete="organization"
-                data-testid="company-input"
-              />
-              <Input
-                label="Address"
-                name="address_1"
-                required
-                autoComplete="address-line1"
-                data-testid="address-1-input"
-              />
-              <Input
-                label="Apartment, suite, etc."
-                name="address_2"
-                autoComplete="address-line2"
-                data-testid="address-2-input"
-              />
-              <div className="grid grid-cols-1 gap-2 xsmall:grid-cols-[144px_1fr] xsmall:gap-x-2">
-                <Input
-                  label="Postal code"
-                  name="postal_code"
-                  required
-                  autoComplete="postal-code"
-                  data-testid="postal-code-input"
-                />
-                <Input
-                  label="City"
-                  name="city"
-                  required
-                  autoComplete="locality"
-                  data-testid="city-input"
-                />
-              </div>
-              <Input
-                label="Province / State"
-                name="province"
-                autoComplete="address-level1"
-                data-testid="state-input"
-              />
-              <CountrySelect
-                region={region}
-                name="country_code"
-                required
-                autoComplete="country"
-                data-testid="country-select"
-              />
-              <Input
-                label="Phone"
-                name="phone"
-                autoComplete="phone"
-                data-testid="phone-input"
-              />
+
+              {formState.error && (
+                <p
+                  className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+                  data-testid="address-error"
+                >
+                  {formState.error}
+                </p>
+              )}
             </div>
-            {formState.error && (
-              <div
-                className="text-rose-500 text-small-regular py-2"
-                data-testid="address-error"
-              >
-                {formState.error}
-              </div>
-            )}
           </Modal.Body>
           <Modal.Footer>
-            <div className="flex gap-3 mt-6">
-              <Button
+            <div className="mt-6 flex w-full flex-col gap-3 xsmall:flex-row xsmall:justify-end">
+              <button
                 type="reset"
-                variant="secondary"
                 onClick={close}
-                className="h-10"
+                className="btn-secondary h-10"
                 data-testid="cancel-button"
               >
-                Cancel
-              </Button>
-              <SubmitButton data-testid="save-button">Save</SubmitButton>
+                {t(idioma, "cancelar")}
+              </button>
+              <SubmitButton className="btn-primary h-10" data-testid="save-button">
+                {t(idioma, "guardar")}
+              </SubmitButton>
             </div>
           </Modal.Footer>
         </form>

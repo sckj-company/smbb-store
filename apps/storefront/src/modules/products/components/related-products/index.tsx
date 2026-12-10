@@ -50,18 +50,18 @@ export default async function RelatedProducts({
   }
 
   return (
-    <div className="product-page-constraint">
-      <div className="flex flex-col items-center text-center mb-16">
-        <span className="text-base-regular mb-6 text-grey-60">
-          {t(idioma, "produtos_relacionados")}
-        </span>
-        <p className="text-2xl-regular text-ui-fg-base max-w-lg">
-          {t(idioma, "relacionados_texto")}
-        </p>
+    <div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="section-eyebrow">{t(idioma, "produtos_relacionados")}</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            {t(idioma, "relacionados_texto")}
+          </h2>
+        </div>
       </div>
 
-      <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8">
-        {products.map((relacionado) => (
+      <ul className="mt-8 grid grid-cols-1 gap-4 xsmall:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+        {products.slice(0, 8).map((relacionado) => (
           <li key={relacionado.id}>
             <Product region={region} product={relacionado} />
           </li>

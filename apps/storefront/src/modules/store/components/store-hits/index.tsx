@@ -5,6 +5,8 @@ import { useEffect, useRef } from "react"
 import { useHits, useInstantSearch } from "react-instantsearch"
 
 import useSearchSettled from "@lib/hooks/use-search-settled"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Text } from "@modules/common/components/ui"
 import Thumbnail from "@modules/products/components/thumbnail"
@@ -26,6 +28,7 @@ type StoreHitsProps = {
 }
 
 const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
+  const idioma = useIdioma()
   const { items } = useHits<ProductHit>()
   const { status, error, indexUiState } = useInstantSearch()
   const { isSearching, hasNoResultsYet } = useSearchSettled()
@@ -53,9 +56,10 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
       <Text
         className="py-16 text-center text-ui-fg-error"
         data-testid="products-error"
+        role="alert"
       >
-        Couldn&apos;t load products
-        {error?.message ? `: ${error.message}` : "."}
+        {t(idioma, "erro_carregar_produtos")}
+        {error?.message ? ` ${error.message}` : ""}
       </Text>
     )
   }
@@ -68,12 +72,13 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
         <Text
           className="py-16 text-center text-ui-fg-subtle"
           data-testid="no-products"
+          role="status"
         >
-          No products matched these filters.
+          {t(idioma, "sem_produtos")}
         </Text>
       ) : (
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          className="grid w-full grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8 small:grid-cols-3 medium:grid-cols-4"
           data-testid="products-list"
         >
           {items.map((hit) =>
@@ -81,18 +86,20 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
               <li key={hit.objectID}>
                 <LocalizedClientLink
                   href={`/products/${hit.handle}`}
-                  className="group"
+                  className="group block rounded-xl focus-brand"
                 >
                   <div data-testid="product-wrapper">
                     <Thumbnail thumbnail={hit.thumbnail} size="full" />
-                    <div className="flex txt-compact-medium mt-4 justify-between">
+                    <div className="mt-3 flex min-h-14 flex-col justify-between gap-2 sm:flex-row sm:items-start">
                       <Text
-                        className="text-ui-fg-subtle"
+                        className="text-sm font-medium leading-5 text-ink"
                         data-testid="product-title"
                       >
                         {hit.title}
                       </Text>
-                      <HitPrice hit={hit} currencyCode={currencyCode} />
+                      <span className="shrink-0 text-sm font-semibold text-brand-800">
+                        <HitPrice hit={hit} currencyCode={currencyCode} />
+                      </span>
                     </div>
                   </div>
                 </LocalizedClientLink>

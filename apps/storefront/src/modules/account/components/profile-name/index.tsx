@@ -1,18 +1,21 @@
 "use client"
 
-import React, { useEffect, useActionState } from "react";
+import React, { useEffect, useActionState } from "react"
 
 import Input from "@modules/common/components/input"
 
 import AccountInfo from "../account-info"
 import { HttpTypes } from "@medusajs/types"
 import { updateCustomer } from "@lib/data/customer"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 type MyInformationProps = {
   customer: HttpTypes.StoreCustomer
 }
 
 const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
+  const idioma = useIdioma()
   const [successState, setSuccessState] = React.useState(false)
 
   const updateCustomerName = async (
@@ -48,23 +51,23 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
   return (
     <form action={formAction} className="w-full overflow-visible">
       <AccountInfo
-        label="Name"
-        currentInfo={`${customer.first_name} ${customer.last_name}`}
+        label={t(idioma, "nome")}
+        currentInfo={`${customer.first_name ?? ""} ${customer.last_name ?? ""}`.trim()}
         isSuccess={successState}
         isError={!!state?.error}
         clearState={clearState}
         data-testid="account-name-editor"
       >
-        <div className="grid grid-cols-1 gap-4 xsmall:grid-cols-2 xsmall:gap-x-4 xsmall:gap-y-0">
+        <div className="grid grid-cols-1 gap-3 xsmall:grid-cols-2">
           <Input
-            label="First name"
+            label={t(idioma, "primeiro_nome")}
             name="first_name"
             required
             defaultValue={customer.first_name ?? ""}
             data-testid="first-name-input"
           />
           <Input
-            label="Last name"
+            label={t(idioma, "apelido")}
             name="last_name"
             required
             defaultValue={customer.last_name ?? ""}

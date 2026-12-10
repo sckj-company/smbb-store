@@ -1,9 +1,9 @@
-import { Text } from "@modules/common/components/ui"
 import { getProductPrice } from "@lib/util/get-product-price"
+import { isVariantInStock } from "@lib/util/inventory"
+import { getIdioma } from "@lib/i18n/idioma"
+import { t, tCategoria } from "@lib/i18n/dicionario"
 import { HttpTypes } from "@medusajs/types"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import Thumbnail from "../thumbnail"
-import PreviewPrice from "./price"
+import ProductCard from "@modules/common/components/product-card"
 
 export default async function ProductPreview({
   product,
@@ -14,44 +14,27 @@ export default async function ProductPreview({
   isFeatured?: boolean
   region: HttpTypes.StoreRegion
 }) {
-  // const pricedProduct = await listProducts({
-  //   regionId: region.id,
-  //   queryParams: { id: [product.id!] },
-  // }).then(({ response }) => response.products[0])
-
-  // if (!pricedProduct) {
-  //   return null
-  // }
-
-  const { cheapestPrice } = getProductPrice({
-    product,
-  })
+  const idioma = await getIdioma()
+  const { cheapestPrice } = getProductPrice({ product })
+  const categoria = product.categories?.[0]
+  const emStock = (product.variants ?? []).some(isVariantInStock)
 
   return (
-    <LocalizedClientLink
-      href={`/products/${product.handle}`}
-      className="group block rounded-xl focus-brand"
-    >
-      <div data-testid="product-wrapper">
-        <Thumbnail
-          thumbnail={product.thumbnail}
-          images={product.images}
-          alt={product.title}
-          size="full"
-          isFeatured={isFeatured}
-        />
-        <div className="mt-4 flex items-start justify-between gap-3">
-          <Text
-            className="text-sm font-medium text-ink"
-            data-testid="product-title"
-          >
-            {product.title}
-          </Text>
-          <div className="flex shrink-0 items-center gap-x-2">
-            {cheapestPrice && <PreviewPrice price={cheapestPrice} />}
-          </div>
-        </div>
-      </div>
-    </LocalizedClientLink>
+    <ProductCard
+      priority={isFeatured}
+      outOfStockLabel={t(idioma, "sem_stock")}
+      product={{
+        id: product.id,
+        title: product.title ?? "",
+        handle: product.handle ?? product.id,
+        image: product.thumbnail || product.images?.[0]?.url || "",
+        price: cheapestPrice?.calculated_price ?? t(idioma, "sob_consulta"),
+        priceNumber: cheapestPrice?.calculated_price_number ?? 0,
+        inStock: emStock,
+        categoryLabel: categoria
+          ? tCategoria(idioma, categoria.handle ?? "", categoria.name ?? "")
+          : undefined,
+      }}
+    />
   )
 }

@@ -1,6 +1,8 @@
 "use client"
 
-import { Badge, Heading, Input, Label, Text } from "@modules/common/components/ui"
+import { t } from "@lib/i18n/dicionario"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { Badge, Heading, Input, Text } from "@modules/common/components/ui"
 import React from "react"
 
 import { applyPromotions } from "@lib/data/cart"
@@ -15,6 +17,7 @@ type DiscountCodeProps = {
 }
 
 const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
+  const idioma = useIdioma()
   const [isOpen, setIsOpen] = React.useState(false)
   const [errorMessage, setErrorMessage] = React.useState("")
 
@@ -54,32 +57,27 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
   }
 
   return (
-    <div className="w-full bg-white flex flex-col">
-      <div className="txt-medium">
-        <form action={(a) => addPromotionCode(a)} className="w-full mb-5">
-          <Label className="flex gap-x-1 my-2 items-center">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              type="button"
-              className="txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-              data-testid="add-discount-button"
-            >
-              Add Promotion Code(s)
-            </button>
-
-            {/* <Tooltip content="You can add multiple promotion codes">
-              <InformationCircleSolid color="var(--fg-muted)" />
-            </Tooltip> */}
-          </Label>
+    <div className="flex w-full flex-col">
+      <div>
+        <form action={(a) => addPromotionCode(a)} className="mb-3 w-full">
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            type="button"
+            className="focus-brand inline-flex text-sm font-medium text-brand-700 underline-offset-4 hover:underline"
+            data-testid="add-discount-button"
+          >
+            {t(idioma, "adicionar_codigo_promocional")}
+          </button>
 
           {isOpen && (
             <>
-              <div className="flex w-full gap-x-2">
+              <div className="mt-3 flex w-full gap-2">
                 <Input
                   className="size-full"
                   id="promotion-input"
                   name="code"
                   type="text"
+                  placeholder={t(idioma, "codigo_promocional")}
                   autoFocus={false}
                   data-testid="discount-input"
                 />
@@ -87,7 +85,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
                   variant="secondary"
                   data-testid="discount-apply-button"
                 >
-                  Apply
+                  {t(idioma, "aplicar")}
                 </SubmitButton>
               </div>
 
@@ -100,23 +98,23 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
         </form>
 
         {promotions.length > 0 && (
-          <div className="w-full flex items-center">
-            <div className="flex flex-col w-full">
-              <Heading className="txt-medium mb-2">
-                Promotion(s) applied:
+          <div className="flex w-full items-center">
+            <div className="flex w-full flex-col">
+              <Heading className="mb-2 text-sm font-semibold text-ink">
+                {t(idioma, "codigos_aplicados")}
               </Heading>
 
               {promotions.map((promotion) => {
                 return (
                   <div
                     key={promotion.id}
-                    className="flex items-center justify-between w-full max-w-full mb-2"
+                    className="mb-2 flex w-full max-w-full items-center justify-between"
                     data-testid="discount-row"
                   >
-                    <Text className="flex gap-x-1 items-baseline txt-small-plus w-4/5 pr-1">
+                    <Text className="flex w-4/5 items-baseline gap-x-1 pr-1 text-xs text-grey-60">
                       <span className="truncate" data-testid="discount-code">
                         <Badge
-                          color={promotion.is_automatic ? "green" : "grey"}
+                          color={promotion.is_automatic ? "green" : "blue"}
                         >
                           {promotion.code}
                         </Badge>{" "}
@@ -137,16 +135,12 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
                             </>
                           )}
                         )
-                        {/* {promotion.is_automatic && (
-                          <Tooltip content="This promotion is automatically applied">
-                            <InformationCircleSolid className="inline text-zinc-400" />
-                          </Tooltip>
-                        )} */}
                       </span>
                     </Text>
                     {!promotion.is_automatic && (
                       <button
-                        className="flex items-center"
+                        type="button"
+                        className="focus-brand flex items-center rounded text-grey-40 hover:text-rose-500"
                         onClick={() => {
                           if (!promotion.code) {
                             return
@@ -158,7 +152,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
                       >
                         <Trash size={14} />
                         <span className="sr-only">
-                          Remove discount code from order
+                          {t(idioma, "remover_codigo_desconto")}
                         </span>
                       </button>
                     )}

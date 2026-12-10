@@ -1,0 +1,17 @@
+.git
+**/.git
+node_modules
+**/node_modules
+.turbo
+**/.turbo
+**/.next
+**/.medusa
+**/coverage
+**/dist
+**/out
+.env
+.env.*
+**/.env
+**/.env.*
+backup-medusa-smbb.sql
+*.log

@@ -1,13 +1,15 @@
 "use client"
+
+import { CheckCircle2, X } from "lucide-react"
+import { useActionState, useEffect, useState } from "react"
+
 import { createTransferRequest } from "@lib/data/orders"
-import { CheckCircleMiniSolid, XCircleSolid } from "@medusajs/icons"
-import { Heading, IconButton, Input, Text } from "@modules/common/components/ui"
-import { useActionState } from "react"
-// TODO: Re-add Toaster component when needed
 import { SubmitButton } from "@modules/checkout/components/submit-button"
-import { useEffect, useState } from "react"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 export default function TransferRequestForm() {
+  const idioma = useIdioma()
   const [showSuccess, setShowSuccess] = useState(false)
 
   const [state, formAction] = useActionState(createTransferRequest, {
@@ -23,57 +25,70 @@ export default function TransferRequestForm() {
   }, [state.success, state.order])
 
   return (
-    <div className="flex flex-col gap-y-4 w-full">
-      <div className="grid sm:grid-cols-2 items-center gap-x-8 gap-y-4 w-full">
-        <div className="flex flex-col gap-y-1">
-          <Heading level="h3" className="!text-sm font-semibold text-neutral-950">
-            Order transfers
-          </Heading>
-          <p className="text-small-regular text-neutral-500">
-            Can&apos;t find the order you are looking for?
-            <br /> Connect an order to your account.
+    <div className="flex w-full flex-col gap-4">
+      <div className="grid w-full items-start gap-x-8 gap-y-4 sm:grid-cols-2">
+        <div>
+          <h3 className="text-sm font-semibold text-ink">
+            {t(idioma, "transferir_pedido_titulo")}
+          </h3>
+          <p className="mt-1 text-sm leading-6 text-grey-60">
+            {t(idioma, "transferir_pedido_texto")}
           </p>
         </div>
-        <form
-          action={formAction}
-          className="flex flex-col gap-y-1 sm:items-end"
-        >
-          <div className="flex flex-col gap-y-2 w-full">
-            <Input className="w-full" name="order_id" placeholder="Order ID" />
-            <SubmitButton
-              variant="secondary"
-              size="small"
-              className="w-fit whitespace-nowrap self-end"
-            >
-              Request transfer
-            </SubmitButton>
-          </div>
+
+        <form action={formAction} className="flex flex-col gap-2 sm:items-end">
+          <input
+            className="field w-full"
+            name="order_id"
+            placeholder={t(idioma, "id_pedido")}
+            aria-label={t(idioma, "id_pedido")}
+          />
+          <SubmitButton
+            variant="secondary"
+            className="btn-secondary h-10 w-fit self-end whitespace-nowrap text-sm"
+          >
+            {t(idioma, "pedir_transferencia")}
+          </SubmitButton>
         </form>
       </div>
+
       {!state.success && state.error && (
-        <Text className="text-base-regular text-rose-500 text-right">
+        <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800 sm:text-right">
           {state.error}
-        </Text>
+        </p>
       )}
+
       {showSuccess && (
-        <div className="flex justify-between p-4 bg-neutral-50 shadow-borders-base w-full self-stretch items-center">
-          <div className="flex gap-x-2 items-center">
-            <CheckCircleMiniSolid className="w-4 h-4 text-emerald-500" />
-            <div className="flex flex-col gap-y-1">
-              <Text className="text-medim-pl text-neutral-950">
-                Transfer for order {state.order?.id} requested
-              </Text>
-              <Text className="text-base-regular text-neutral-600">
-                Transfer request email sent to {state.order?.email}
-              </Text>
+        <div className="flex w-full items-start justify-between gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
+          <div className="flex items-start gap-2">
+            <CheckCircle2
+              size={18}
+              className="mt-0.5 shrink-0 text-green-700"
+              aria-hidden
+            />
+            <div className="text-sm text-green-900">
+              <p className="font-medium">
+                {t(idioma, "transferencia_pedida").replace(
+                  "{id}",
+                  state.order?.id ?? ""
+                )}
+              </p>
+              <p className="mt-1 text-green-800">
+                {t(idioma, "transferencia_email_enviado").replace(
+                  "{email}",
+                  state.order?.email ?? ""
+                )}
+              </p>
             </div>
           </div>
-          <IconButton
-            className="h-fit"
+          <button
+            type="button"
             onClick={() => setShowSuccess(false)}
+            aria-label={t(idioma, "fechar")}
+            className="text-green-700 transition-colors hover:text-green-900 focus-brand"
           >
-            <XCircleSolid className="w-4 h-4 text-neutral-500" />
-          </IconButton>
+            <X size={16} aria-hidden />
+          </button>
         </div>
       )}
     </div>

@@ -4,9 +4,9 @@ import { getIdioma } from "@lib/i18n/idioma"
 import { t } from "@lib/i18n/dicionario"
 import { PolicyPage } from "@modules/policies/templates"
 
-export const metadata: Metadata = {
-  title: "Terms of service",
-  description: "Terms and conditions that apply to purchases from SMBB.",
+export async function generateMetadata(): Promise<Metadata> {
+  const idioma = await getIdioma()
+  return { title: t(idioma, "termos") }
 }
 
 export default async function TermsPage() {
@@ -17,7 +17,7 @@ export default async function TermsPage() {
       : t(idioma, "termos_servico_texto")
 
   return (
-    <PolicyPage title={t(idioma, "termos")}>
+    <PolicyPage idioma={idioma} title={t(idioma, "termos")}>
       {texto.split("\n\n").map((paragrafo, indice) => (
         <p key={indice}>{paragrafo}</p>
       ))}

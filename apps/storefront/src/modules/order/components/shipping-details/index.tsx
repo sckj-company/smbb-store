@@ -1,71 +1,68 @@
+"use client"
+
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@modules/common/components/ui"
-
-import Divider from "@modules/common/components/divider"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
 }
 
 const ShippingDetails = ({ order }: ShippingDetailsProps) => {
+  const idioma = useIdioma()
+
   return (
     <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
-        Delivery
-      </Heading>
-      <div className="grid grid-cols-1 gap-4 xsmall:grid-cols-3 xsmall:gap-x-8">
-        <div
-          className="flex flex-col w-full"
-          data-testid="shipping-address-summary"
-        >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">
-            Shipping Address
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+      <h2 className="mb-4 text-lg font-semibold text-ink">
+        {t(idioma, "entrega")}
+      </h2>
+
+      <div className="grid grid-cols-1 gap-4 xsmall:grid-cols-3">
+        <div className="rounded-xl bg-grey-5 p-4" data-testid="shipping-address-summary">
+          <p className="text-xs font-semibold uppercase tracking-wide text-grey-50">
+            {t(idioma, "morada_envio")}
+          </p>
+          <p className="mt-2 text-sm font-medium text-ink">
             {order.shipping_address?.first_name}{" "}
             {order.shipping_address?.last_name}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+          </p>
+          <p className="mt-1 text-sm leading-6 text-grey-60">
             {order.shipping_address?.address_1}{" "}
             {order.shipping_address?.address_2}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.postal_code},{" "}
+            <br />
+            {order.shipping_address?.postal_code}{" "}
             {order.shipping_address?.city}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+            <br />
             {order.shipping_address?.country_code?.toUpperCase()}
-          </Text>
+          </p>
         </div>
 
-        <div
-          className="flex flex-col w-full"
-          data-testid="shipping-contact-summary"
-        >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">Contact</Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.phone}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">{order.email}</Text>
+        <div className="rounded-xl bg-grey-5 p-4" data-testid="shipping-contact-summary">
+          <p className="text-xs font-semibold uppercase tracking-wide text-grey-50">
+            {t(idioma, "contacto")}
+          </p>
+          <p className="mt-2 text-sm font-medium text-ink">
+            {order.shipping_address?.phone || "—"}
+          </p>
+          <p className="mt-1 break-all text-sm text-grey-60">{order.email}</p>
         </div>
 
-        <div
-          className="flex flex-col w-full"
-          data-testid="shipping-method-summary"
-        >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">Method</Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {(order.shipping_methods?.[0] as { name?: string })?.name} (
+        <div className="rounded-xl bg-grey-5 p-4" data-testid="shipping-method-summary">
+          <p className="text-xs font-semibold uppercase tracking-wide text-grey-50">
+            {t(idioma, "metodo")}
+          </p>
+          <p className="mt-2 text-sm font-medium text-ink">
+            {(order.shipping_methods?.[0] as { name?: string })?.name}
+          </p>
+          <p className="mt-1 text-sm text-grey-60">
             {convertToLocale({
               amount: order.shipping_methods?.[0]?.total ?? 0,
               currency_code: order.currency_code,
             })}
-            )
-          </Text>
+          </p>
         </div>
       </div>
-      <Divider className="mt-8" />
     </div>
   )
 }

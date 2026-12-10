@@ -1,5 +1,9 @@
+"use client"
+
 import { Radio as RadioGroupOption } from "@headlessui/react"
-import { Text, clx } from "@modules/common/components/ui"
+import { t } from "@lib/i18n/dicionario"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { clx } from "@modules/common/components/ui"
 import React, { useContext } from "react"
 
 import Radio from "@modules/common/components/radio"
@@ -26,6 +30,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
 }) => {
   const isDevelopment = process.env.NODE_ENV === "development"
   const paymentInfo = getPaymentInfo(paymentProviderId)
+  const active = selectedPaymentOptionId === paymentProviderId
 
   return (
     <RadioGroupOption
@@ -33,26 +38,24 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
       value={paymentProviderId}
       disabled={disabled}
       className={clx(
-        "flex flex-col gap-y-2 text-small-regular cursor-pointer py-4 border rounded-rounded px-8 mb-2 hover:shadow-borders-interactive-with-active",
-        {
-          "border-ui-border-interactive":
-            selectedPaymentOptionId === paymentProviderId,
-        }
+        "mb-2 flex cursor-pointer flex-col gap-y-2 rounded-xl border px-4 py-4 transition-colors",
+        active
+          ? "border-brand-400 bg-brand-50/60"
+          : "border-grey-20 bg-white hover:border-brand-200 hover:bg-brand-50/40",
+        disabled && "cursor-not-allowed opacity-60"
       )}
     >
-      <div className="flex items-center justify-between ">
-        <div className="flex items-center gap-x-4">
-          <Radio checked={selectedPaymentOptionId === paymentProviderId} />
-          <Text className="text-base-regular">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-x-3">
+          <Radio checked={active} />
+          <span className="text-sm font-medium text-ink">
             {paymentInfo?.title || paymentProviderId}
-          </Text>
+          </span>
           {isManual(paymentProviderId) && isDevelopment && (
             <PaymentTest className="hidden small:block" />
           )}
         </div>
-        <span className="justify-self-end text-ui-fg-base">
-          {paymentInfo?.icon}
-        </span>
+        <span className="shrink-0 text-grey-60">{paymentInfo?.icon}</span>
       </div>
       {isManual(paymentProviderId) && isDevelopment && (
         <PaymentTest className="small:hidden text-[10px]" />
@@ -75,6 +78,7 @@ export const StripePaymentContainer = ({
   setPaymentComplete: (complete: boolean) => void
 }) => {
   const stripeReady = useContext(StripeContext)
+  const idioma = useIdioma()
 
   return (
     <PaymentContainer
@@ -85,9 +89,9 @@ export const StripePaymentContainer = ({
       {selectedPaymentOptionId === paymentProviderId &&
         (stripeReady ? (
           <div className="my-4 transition-all duration-150 ease-in-out">
-            <Text className="txt-medium-plus text-ui-fg-base mb-1">
-              Enter your payment details:
-            </Text>
+            <p className="mb-2 text-sm font-semibold text-ink">
+              {t(idioma, "introduzir_detalhes_pagamento")}
+            </p>
             <PaymentElement
               options={{ layout: "accordion" }}
               onChange={(e) => {

@@ -2,6 +2,8 @@
 
 import { isAdyen, isManual, isStripeLike } from "@lib/constants"
 import { placeOrder } from "@lib/data/cart"
+import { t } from "@lib/i18n/dicionario"
+import { useIdioma } from "@lib/i18n/use-idioma"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
@@ -14,12 +16,17 @@ import AdyenPaymentButton from "./adyen-payment-button"
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
   "data-testid": string
+  label?: string
 }
 
 const PaymentButton: React.FC<PaymentButtonProps> = ({
   cart,
   "data-testid": dataTestId,
+  label,
 }) => {
+  const idioma = useIdioma()
+  const buttonLabel = label ?? t(idioma, "fazer_pedido")
+
   const notReady =
     !cart ||
     !cart.shipping_address ||
@@ -36,6 +43,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           notReady={notReady}
           cart={cart}
           data-testid={dataTestId}
+          label={buttonLabel}
         />
       )
     case isAdyen(paymentSession?.provider_id):
@@ -44,24 +52,35 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           notReady={notReady}
           cart={cart}
           data-testid={dataTestId}
+          label={buttonLabel}
         />
       )
     case isManual(paymentSession?.provider_id):
       return (
-        <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
+        <ManualTestPaymentButton
+          notReady={notReady}
+          data-testid={dataTestId}
+          label={buttonLabel}
+        />
       )
     default:
-      return <Button disabled>Select a payment method</Button>
+      return (
+        <Button disabled size="large">
+          {t(idioma, "selecionar_metodo_pagamento")}
+        </Button>
+      )
   }
 }
 
 const StripePaymentButton = ({
   cart,
   notReady,
+  label,
   "data-testid": dataTestId,
 }: {
   cart: HttpTypes.StoreCart
   notReady: boolean
+  label: string
   "data-testid"?: string
 }) => {
   const [submitting, setSubmitting] = useState(false)
@@ -157,10 +176,11 @@ const StripePaymentButton = ({
         disabled={disabled || notReady}
         onClick={handlePayment}
         size="large"
+        className="w-full sm:w-auto"
         isLoading={submitting}
         data-testid={dataTestId}
       >
-        Place order
+        {label}
       </Button>
       <ErrorMessage
         error={errorMessage}
@@ -170,7 +190,15 @@ const StripePaymentButton = ({
   )
 }
 
-const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
+const ManualTestPaymentButton = ({
+  notReady,
+  label,
+  "data-testid": dataTestId,
+}: {
+  notReady: boolean
+  label: string
+  "data-testid"?: string
+}) => {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -197,9 +225,10 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
         isLoading={submitting}
         onClick={handlePayment}
         size="large"
-        data-testid="submit-order-button"
+        className="w-full sm:w-auto"
+        data-testid={dataTestId}
       >
-        Place order
+        {label}
       </Button>
       <ErrorMessage
         error={errorMessage}

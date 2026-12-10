@@ -6,8 +6,8 @@ import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
-import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
+import { Headphones, ShieldCheck, Truck } from "lucide-react"
 import { isEqual } from "lodash"
 import { useParams, usePathname } from "next/navigation"
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
@@ -138,14 +138,16 @@ export default function ProductActions({
     handleAddToCart()
   }
 
+  const mostrarDisponibilidade = selectedVariant && isValidVariant
+
   return (
     <>
-      <div className="flex flex-col gap-y-2" ref={actionsRef}>
+      <div className="flex flex-col gap-4" ref={actionsRef}>
         <form
           method="post"
           action={`/${countryCode}/cart/add`}
           onSubmit={handleSubmit}
-          className="flex flex-col gap-y-2"
+          className="flex flex-col gap-5"
           {...{
             toolname: "add_to_cart",
             tooldescription:
@@ -159,39 +161,47 @@ export default function ProductActions({
             value={isValidVariant ? selectedVariant?.id ?? "" : ""}
           />
           <input type="hidden" name="quantity" value="1" />
-          <div>
-            {(product.variants?.length ?? 0) > 1 && (
-              <div className="flex flex-col gap-y-4">
-                {(product.options || []).map((option) => {
-                  return (
-                    <div key={option.id}>
-                      <OptionSelect
-                        option={option}
-                        current={options[option.id]}
-                        updateOption={setOptionValue}
-                        title={option.title ?? ""}
-                        name={`options[${option.id}]`}
-                        data-testid="product-options"
-                        disabled={!!disabled || isAdding}
-                      />
-                    </div>
-                  )
-                })}
-                <Divider />
-              </div>
+
+          {(product.variants?.length ?? 0) > 1 && (
+            <div className="flex flex-col gap-4">
+              {(product.options || []).map((option) => (
+                <div key={option.id}>
+                  <OptionSelect
+                    option={option}
+                    current={options[option.id]}
+                    updateOption={setOptionValue}
+                    title={option.title ?? ""}
+                    name={`options[${option.id}]`}
+                    data-testid="product-options"
+                    disabled={!!disabled || isAdding}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-100 bg-[#f6f9fd] px-4 py-3.5">
+            <ProductPrice product={product} variant={selectedVariant} />
+
+            {mostrarDisponibilidade && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  inStock
+                    ? "bg-green-100 text-green-700"
+                    : "bg-grey-10 text-grey-60"
+                }`}
+                data-testid="product-availability"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    inStock ? "bg-green-600" : "bg-grey-40"
+                  }`}
+                  aria-hidden
+                />
+                {inStock ? t(idioma, "em_stock") : t(idioma, "sem_stock")}
+              </span>
             )}
           </div>
-
-          <ProductPrice product={product} variant={selectedVariant} />
-
-          {selectedVariant && isValidVariant && (
-            <p
-              className="text-small-regular text-ui-fg-subtle"
-              data-testid="product-availability"
-            >
-              {inStock ? t(idioma, "em_stock") : t(idioma, "sem_stock")}
-            </p>
-          )}
 
           <Button
             type="submit"
@@ -203,17 +213,34 @@ export default function ProductActions({
               !isValidVariant
             }
             variant="primary"
-            className="w-full h-10"
+            size="large"
+            className="w-full text-base"
             isLoading={isAdding}
             data-testid="add-product-button"
           >
-           {!selectedVariant
+            {!selectedVariant
               ? t(idioma, "selecionar_variante")
               : !inStock || !isValidVariant
               ? t(idioma, "sem_stock")
               : t(idioma, "adicionar_carrinho")}
           </Button>
+
+          <div className="grid grid-cols-1 gap-2 rounded-xl border border-grey-20 bg-white p-3 text-xs text-grey-60 xsmall:grid-cols-3">
+            <span className="flex items-center gap-2">
+              <ShieldCheck size={16} className="text-brand-600" aria-hidden />
+              {t(idioma, "garantia_qualidade")}
+            </span>
+            <span className="flex items-center gap-2">
+              <Truck size={16} className="text-brand-600" aria-hidden />
+              {t(idioma, "entrega_combinada")}
+            </span>
+            <span className="flex items-center gap-2">
+              <Headphones size={16} className="text-brand-600" aria-hidden />
+              {t(idioma, "apoio_especializado")}
+            </span>
+          </div>
         </form>
+
         <MobileActions
           product={product}
           variant={selectedVariant}

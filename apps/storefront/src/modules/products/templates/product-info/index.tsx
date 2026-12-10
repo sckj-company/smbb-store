@@ -1,38 +1,54 @@
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@modules/common/components/ui"
+
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { getIdioma } from "@lib/i18n/idioma"
+import { t, tCategoria } from "@lib/i18n/dicionario"
 
 type ProductInfoProps = {
   product: HttpTypes.StoreProduct
 }
 
-const ProductInfo = ({ product }: ProductInfoProps) => {
-  return (
-    <div id="product-info">
-      <div className="flex flex-col gap-y-4 lg:max-w-[500px] mx-auto">
-        {product.collection && (
-          <LocalizedClientLink
-            href={`/collections/${product.collection.handle}`}
-            className="text-medium text-ui-fg-muted hover:text-ui-fg-subtle"
-          >
-            {product.collection.title}
-          </LocalizedClientLink>
-        )}
-        <Heading
-          level="h1"
-          className="text-3xl leading-10 text-ui-fg-base"
-          data-testid="product-title"
-        >
-          {product.title}
-        </Heading>
+const ProductInfo = async ({ product }: ProductInfoProps) => {
+  const idioma = await getIdioma()
+  const categoria = product.categories?.[0]
+  const etiquetaCategoria = categoria
+    ? tCategoria(idioma, categoria.handle ?? "", categoria.name ?? "")
+    : product.collection?.title
 
-        <Text
-          className="text-medium text-ui-fg-subtle whitespace-pre-line"
+  return (
+    <div id="product-info" className="flex flex-col gap-3">
+      {etiquetaCategoria && (
+        <LocalizedClientLink
+          href={
+            categoria
+              ? `/categories/${categoria.handle}`
+              : `/collections/${product.collection?.handle}`
+          }
+          className="eyebrow transition-colors hover:text-brand-800 focus-brand"
+        >
+          {etiquetaCategoria}
+        </LocalizedClientLink>
+      )}
+
+      <h1
+        className="text-2xl font-semibold leading-tight tracking-tight text-ink text-balance sm:text-3xl"
+        data-testid="product-title"
+      >
+        {product.title}
+      </h1>
+
+      {product.description && (
+        <p
+          className="prose-smbb whitespace-pre-line"
           data-testid="product-description"
         >
           {product.description}
-        </Text>
-      </div>
+        </p>
+      )}
+
+      <p className="text-xs font-medium text-grey-40">
+        {t(idioma, "smbb_descricao")}
+      </p>
     </div>
   )
 }

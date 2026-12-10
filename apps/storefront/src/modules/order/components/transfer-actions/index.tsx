@@ -1,12 +1,14 @@
 "use client"
 
 import { acceptTransferRequest, declineTransferRequest } from "@lib/data/orders"
-import { Button, Text } from "@modules/common/components/ui"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 import { useState } from "react"
 
 type TransferStatus = "pending" | "success" | "error"
 
 const TransferActions = ({ id, token }: { id: string; token: string }) => {
+  const idioma = useIdioma()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [status, setStatus] = useState<{
     accept: TransferStatus | null
@@ -36,44 +38,51 @@ const TransferActions = ({ id, token }: { id: string; token: string }) => {
     setStatus({ accept: null, decline: success ? "success" : "error" })
   }
 
+  const pending =
+    status?.accept === "pending" || status?.decline === "pending"
+
   return (
-    <div className="flex flex-col gap-y-4">
+    <div className="flex flex-col gap-4">
       {status?.accept === "success" && (
-        <Text className="text-emerald-500">
-          Order transferred successfully!
-        </Text>
+        <p className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          {t(idioma, "transferencia_aceite_texto").replace("{id}", id)}
+        </p>
       )}
+
       {status?.decline === "success" && (
-        <Text className="text-emerald-500">
-          Order transfer declined successfully!
-        </Text>
+        <p className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          {t(idioma, "transferencia_recusa_texto").replace("{id}", id)}
+        </p>
       )}
+
       {status?.accept !== "success" && status?.decline !== "success" && (
-        <div className="flex gap-x-4">
-          <Button
-            size="large"
+        <div className="flex flex-col gap-3 xsmall:flex-row">
+          <button
+            type="button"
             onClick={acceptTransfer}
-            isLoading={status?.accept === "pending"}
-            disabled={
-              status?.accept === "pending" || status?.decline === "pending"
-            }
+            disabled={pending}
+            aria-busy={status?.accept === "pending"}
+            className="btn-primary disabled:opacity-60"
           >
-            Accept transfer
-          </Button>
-          <Button
-            size="large"
-            variant="secondary"
+            {t(idioma, "transferencia_aceitar")}
+          </button>
+          <button
+            type="button"
             onClick={declineTransfer}
-            isLoading={status?.decline === "pending"}
-            disabled={
-              status?.accept === "pending" || status?.decline === "pending"
-            }
+            disabled={pending}
+            aria-busy={status?.decline === "pending"}
+            className="btn-secondary disabled:opacity-60"
           >
-            Decline transfer
-          </Button>
+            {t(idioma, "transferencia_recusar")}
+          </button>
         </div>
       )}
-      {errorMessage && <Text className="text-red-500">{errorMessage}</Text>}
+
+      {errorMessage && (
+        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {t(idioma, "mensagem_erro")}: {errorMessage}
+        </p>
+      )}
     </div>
   )
 }

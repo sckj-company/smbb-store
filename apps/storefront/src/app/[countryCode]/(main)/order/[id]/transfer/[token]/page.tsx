@@ -1,6 +1,7 @@
-import { Heading, Text } from "@modules/common/components/ui"
 import TransferActions from "@modules/order/components/transfer-actions"
 import TransferImage from "@modules/order/components/transfer-image"
+import { getIdioma } from "@lib/i18n/idioma"
+import { t } from "@lib/i18n/dicionario"
 
 export default async function TransferPage({
   params,
@@ -8,30 +9,28 @@ export default async function TransferPage({
   params: Promise<{ id: string; token: string }>
 }) {
   const { id, token } = await params
+  const idioma = await getIdioma()
 
   return (
-    <div className="flex flex-col gap-y-4 items-start w-2/5 mx-auto mt-10 mb-20">
-      <TransferImage />
-      <div className="flex flex-col gap-y-6">
-        <Heading level="h1" className="text-xl text-zinc-900">
-          Transfer request for order {id}
-        </Heading>
-        <Text className="text-zinc-600">
-          You&#39;ve received a request to transfer ownership of your order ({id}).
-          If you agree to this request, you can approve the transfer by clicking
-          the button below.
-        </Text>
-        <div className="w-full h-px bg-zinc-200" />
-        <Text className="text-zinc-600">
-          If you accept, the new owner will take over all responsibilities and
-          permissions associated with this order.
-        </Text>
-        <Text className="text-zinc-600">
-          If you do not recognize this request or wish to retain ownership, no
-          further action is required.
-        </Text>
-        <div className="w-full h-px bg-zinc-200" />
-        <TransferActions id={id} token={token} />
+    <div className="page-shell">
+      <div className="section-container max-w-xl py-10 sm:py-14">
+        <div className="surface-card flex flex-col items-center gap-6 p-6 text-center sm:p-10">
+          <TransferImage />
+
+          <h1 className="text-xl font-semibold text-ink sm:text-2xl">
+            {t(idioma, "transferencia_titulo").replace("{id}", id)}
+          </h1>
+
+          <div className="flex w-full flex-col gap-3 text-left text-sm leading-6 text-grey-60">
+            <p>{t(idioma, "transferencia_texto").replace("{id}", id)}</p>
+            <p>{t(idioma, "transferencia_texto_2")}</p>
+            <p>{t(idioma, "transferencia_texto_3")}</p>
+          </div>
+
+          <div className="w-full border-t border-grey-10 pt-6 text-left">
+            <TransferActions id={id} token={token} />
+          </div>
+        </div>
       </div>
     </div>
   )

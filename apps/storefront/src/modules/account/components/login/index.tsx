@@ -1,74 +1,102 @@
+"use client"
+
+import { useActionState } from "react"
+import { ArrowRight } from "lucide-react"
+
 import { login } from "@lib/data/customer"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
-import Input from "@modules/common/components/input"
-import { useActionState } from "react"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
 }
 
+const rotulo =
+  "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-grey-50"
+
 const Login = ({ setCurrentView }: Props) => {
   const [message, formAction] = useActionState(login, null)
+  const idioma = useIdioma()
 
   return (
-    <div
-      className="max-w-sm w-full flex flex-col items-center"
-      data-testid="login-page"
-    >
-      <h1 className="text-large-semi uppercase mb-6">Welcome back</h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-8">
-        Sign in to access an enhanced shopping experience.
+    <div className="w-full" data-testid="login-page">
+      <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+        {t(idioma, "conta_bem_vindo")}
+      </h1>
+      <p className="mt-2 text-sm leading-6 text-grey-60">
+        {t(idioma, "conta_login_texto")}
       </p>
+
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-6 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
+          className="mt-5 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-800"
           data-testid="login-verification-message"
         >
-          We sent a verification link to <strong>{message.email}</strong>.
-          Please verify your email, then sign in.
+          {t(idioma, "conta_verificacao").replace(
+            "{email}",
+            message.email ?? ""
+          )}
         </div>
       )}
-      <form className="w-full" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
-          <Input
-            label="Email"
+
+      <form className="mt-6 flex w-full flex-col gap-4" action={formAction}>
+        <div>
+          <label className={rotulo} htmlFor="login-email">
+            {t(idioma, "email")}
+          </label>
+          <input
+            id="login-email"
             name="email"
             type="email"
-            title="Enter a valid email address."
             autoComplete="email"
             required
+            className="field"
             data-testid="email-input"
           />
-          <Input
-            label="Password"
+        </div>
+
+        <div>
+          <label className={rotulo} htmlFor="login-password">
+            {t(idioma, "palavra_passe")}
+          </label>
+          <input
+            id="login-password"
             name="password"
             type="password"
             autoComplete="current-password"
             required
+            className="field"
             data-testid="password-input"
           />
         </div>
+
         <ErrorMessage
           error={message?.state === "error" ? message.error : null}
           data-testid="login-error-message"
         />
-        <SubmitButton data-testid="sign-in-button" className="w-full mt-6">
-          Sign in
+
+        <SubmitButton
+          data-testid="sign-in-button"
+          className="mt-2 h-12 w-full text-base"
+        >
+          {t(idioma, "entrar")}
         </SubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Not a member?{" "}
+
+      <div className="mt-6 flex flex-wrap items-center gap-1.5 text-sm text-grey-60">
+        <span>{t(idioma, "conta_nao_membro")}</span>
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}
-          className="underline"
+          className="inline-flex items-center gap-1 font-semibold text-brand-700 transition-colors hover:text-brand-800 focus-brand"
           data-testid="register-button"
         >
-          Join us
+          {t(idioma, "criar_conta")}
+          <ArrowRight size={14} aria-hidden />
         </button>
-        .
-      </span>
+      </div>
     </div>
   )
 }

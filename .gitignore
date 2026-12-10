@@ -57,3 +57,6 @@ Thumbs.db
 **/.DS_Store
 # TypeScript build info
 *.tsbuildinfo
+
+# Local database dump
+/backup-medusa-smbb.sql

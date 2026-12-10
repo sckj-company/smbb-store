@@ -1,45 +1,54 @@
 import { Metadata } from "next"
 
-import ProfilePhone from "@modules/account//components/profile-phone"
+import ProfilePhone from "@modules/account/components/profile-phone"
 import ProfileBillingAddress from "@modules/account/components/profile-billing-address"
 import ProfileEmail from "@modules/account/components/profile-email"
 import ProfileName from "@modules/account/components/profile-name"
-import { notFound } from "next/navigation"
 import { listRegions } from "@lib/data/regions"
 import { retrieveCustomer } from "@lib/data/customer"
+import { getIdioma } from "@lib/i18n/idioma"
+import { t } from "@lib/i18n/dicionario"
 
-export const metadata: Metadata = {
-  title: "Profile",
-  description: "View and edit your Medusa Store profile.",
+export async function generateMetadata(): Promise<Metadata> {
+  const idioma = await getIdioma()
+
+  return {
+    title: t(idioma, "conta_perfil_titulo"),
+    description: t(idioma, "conta_perfil_texto"),
+  }
 }
 
 export default async function Profile() {
   const customer = await retrieveCustomer()
   const regions = await listRegions()
+  const idioma = await getIdioma()
 
-  if (!customer || !regions) {
-    notFound()
+  if (!customer) {
+    // Anonymous visitors get the login slot from the account layout.
+    return null
+  }
+
+  if (!regions) {
+    return null
   }
 
   return (
     <div className="w-full" data-testid="profile-page-wrapper">
-      <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Profile</h1>
-        <p className="text-base-regular">
-          View and update your profile information, including your name, email,
-          and phone number. You can also update your billing address, or change
-          your password.
+      <div className="mb-8">
+        <h1 className="text-xl font-semibold text-ink sm:text-2xl">
+          {t(idioma, "conta_perfil_titulo")}
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-grey-60">
+          {t(idioma, "conta_perfil_texto")}
         </p>
       </div>
-      <div className="flex flex-col gap-y-8 w-full">
+      <div className="flex w-full flex-col gap-6">
         <ProfileName customer={customer} />
         <Divider />
         <ProfileEmail customer={customer} />
         <Divider />
         <ProfilePhone customer={customer} />
         <Divider />
-        {/* <ProfilePassword customer={customer} />
-        <Divider /> */}
         <ProfileBillingAddress customer={customer} regions={regions} />
       </div>
     </div>
@@ -47,5 +56,5 @@ export default async function Profile() {
 }
 
 const Divider = () => {
-  return <div className="w-full h-px bg-gray-200" />
+  return <div className="h-px w-full bg-grey-10" />
 }

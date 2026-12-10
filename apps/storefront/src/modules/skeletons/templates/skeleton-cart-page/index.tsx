@@ -1,60 +1,50 @@
-import { Table } from "@modules/common/components/ui"
-
 import repeat from "@lib/util/repeat"
-import SkeletonCartItem from "@modules/skeletons/components/skeleton-cart-item"
-import SkeletonCodeForm from "@modules/skeletons/components/skeleton-code-form"
-import SkeletonOrderSummary from "@modules/skeletons/components/skeleton-order-summary"
+
+const pulse = "animate-pulse rounded-lg bg-grey-10"
 
 const SkeletonCartPage = () => {
   return (
-    <div className="py-12">
-      <div className="content-container">
-        <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-x-16 medium:gap-x-40">
-          <div className="flex flex-col bg-white p-6 gap-y-6">
-            <div className="bg-white flex items-start justify-between">
-              <div className="flex flex-col gap-y-2">
-                <div className="w-60 h-8 bg-gray-200 animate-pulse" />
-                <div className="w-48 h-6 bg-gray-200 animate-pulse" />
-              </div>
-              <div>
-                <div className="w-14 h-8 bg-gray-200 animate-pulse" />
-              </div>
+    <div className="min-h-[60vh] bg-[#f7f9fc] py-8 sm:py-12" aria-busy="true">
+      <div className="section-container">
+        <div className="mb-8">
+          <div className={`${pulse} h-3 w-16`} />
+          <div className={`${pulse} mt-3 h-9 w-48`} />
+          <div className={`${pulse} mt-3 h-4 w-2/3 max-w-lg`} />
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+          <div className="surface-card p-4 sm:p-6">
+            <div className="divide-y divide-grey-10">
+              {repeat(3).map((i) => (
+                <div key={i} className="flex items-center gap-4 py-4">
+                  <div className={`${pulse} h-16 w-16 shrink-0`} />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className={`${pulse} h-4 w-2/3`} />
+                    <div className={`${pulse} h-3 w-24`} />
+                  </div>
+                  <div className={`${pulse} h-5 w-20 shrink-0`} />
+                </div>
+              ))}
             </div>
-            <div>
-              <div className="pb-3 flex items-center">
-                <div className="w-20 h-12 bg-gray-200 animate-pulse" />
-              </div>
-              <Table>
-                <Table.Header className="hidden border-t-0 small:table-header-group">
-                  <Table.Row>
-                    <Table.HeaderCell className="!pl-0">
-                      <div className="w-10 h-6 bg-gray-200 animate-pulse" />
-                    </Table.HeaderCell>
-                    <Table.HeaderCell></Table.HeaderCell>
-                    <Table.HeaderCell>
-                      <div className="w-16 h-6 bg-gray-200 animate-pulse" />
-                    </Table.HeaderCell>
-                    <Table.HeaderCell>
-                      <div className="w-12 h-6 bg-gray-200 animate-pulse" />
-                    </Table.HeaderCell>
-                    <Table.HeaderCell className="!pr-0">
-                      <div className="flex justify-end">
-                        <div className="w-12 h-6 bg-gray-200 animate-pulse" />
-                      </div>
-                    </Table.HeaderCell>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {repeat(4).map((index) => (
-                    <SkeletonCartItem key={index} />
-                  ))}
-                </Table.Body>
-              </Table>
-            </div>
+            <div className={`${pulse} mt-6 h-4 w-40`} />
           </div>
-          <div className="flex flex-col gap-y-8">
-            <SkeletonOrderSummary />
-            <SkeletonCodeForm />
+
+          <div className="surface-elevated space-y-4 p-5 sm:p-6">
+            <div className={`${pulse} h-5 w-32`} />
+            <div className="space-y-2">
+              {repeat(4).map((i) => (
+                <div key={i} className="flex items-center justify-between gap-4">
+                  <div className={`${pulse} h-3 w-24`} />
+                  <div className={`${pulse} h-3 w-16`} />
+                </div>
+              ))}
+            </div>
+            <div className={`${pulse} h-px w-full`} />
+            <div className="flex items-center justify-between gap-4">
+              <div className={`${pulse} h-5 w-16`} />
+              <div className={`${pulse} h-6 w-24`} />
+            </div>
+            <div className={`${pulse} h-11 w-full`} />
           </div>
         </div>
       </div>

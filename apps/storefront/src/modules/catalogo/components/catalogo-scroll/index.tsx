@@ -45,7 +45,7 @@ export default function CatalogoScroll({
   }
 
   const classeMenu = (ativo: boolean) =>
-    `w-full rounded-lg px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+    `min-h-11 w-full rounded-lg px-4 py-2.5 text-left text-sm font-medium transition-colors ${
       ativo
         ? "bg-brand-600 text-white shadow-md"
         : "text-grey-60 hover:bg-brand-50 hover:text-brand-700"
@@ -74,12 +74,33 @@ export default function CatalogoScroll({
         </div>
       </aside>
 
-      <main className="w-full min-w-0 flex-1 space-y-12">
+      <nav
+        aria-label={rotuloMenu}
+        className="no-scrollbar sticky top-20 z-20 -mx-4 flex w-screen gap-2 overflow-x-auto border-y border-grey-20 bg-white/95 px-4 py-3 backdrop-blur small:hidden"
+      >
+        {categorias.map((categoria) => (
+          <button
+            key={categoria.id}
+            type="button"
+            onClick={() => scrollToCategory(categoria.id)}
+            aria-current={activeCategory === categoria.id ? "location" : undefined}
+            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition-colors ${
+              activeCategory === categoria.id
+                ? "bg-brand-700 text-white"
+                : "bg-grey-5 text-grey-60 hover:bg-brand-50 hover:text-brand-700"
+            }`}
+          >
+            {categoria.nome}
+          </button>
+        ))}
+      </nav>
+
+      <div className="w-full min-w-0 flex-1 space-y-10">
         {categorias.map((categoria) => (
           <section
             key={categoria.id}
             id={`category-${categoria.id}`}
-            className="scroll-mt-24"
+            className="scroll-mt-36"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
@@ -94,14 +115,14 @@ export default function CatalogoScroll({
                   <LocalizedClientLink
                     key={produto.id}
                     href={`/products/${produto.handle}`}
-                    className="group flex flex-col overflow-hidden rounded-xl border border-brand-100 bg-white shadow-sm transition-shadow hover:shadow-md"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-grey-20 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg focus-brand"
                   >
-                    <div className="relative h-40 w-full bg-grey-10">
+                    <div className="relative aspect-[4/3] w-full bg-grey-5">
                       <Image
                         src={produto.imagem}
                         alt={produto.nome}
                         fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="object-contain p-5 transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
                     <div className="flex flex-1 flex-col justify-between p-4">
@@ -129,7 +150,7 @@ export default function CatalogoScroll({
             )}
           </section>
         ))}
-      </main>
+      </div>
     </div>
   )
 }

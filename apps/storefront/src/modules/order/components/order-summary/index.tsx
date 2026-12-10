@@ -1,14 +1,20 @@
+"use client"
+
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
+import { useIdioma } from "@lib/i18n/use-idioma"
+import { t } from "@lib/i18n/dicionario"
 
 type OrderSummaryProps = {
   order: HttpTypes.StoreOrder
 }
 
 const OrderSummary = ({ order }: OrderSummaryProps) => {
+  const idioma = useIdioma()
+
   const getAmount = (amount?: number | null) => {
     if (!amount) {
-      return
+      return convertToLocale({ amount: 0, currency_code: order.currency_code })
     }
 
     return convertToLocale({
@@ -17,41 +23,64 @@ const OrderSummary = ({ order }: OrderSummaryProps) => {
     })
   }
 
+  const linha = "flex items-center justify-between gap-4 text-sm text-grey-60"
+
   return (
-    <div>
-      <h2 className="text-base-semi">Order Summary</h2>
-      <div className="text-small-regular text-ui-fg-base my-2">
-        <div className="flex items-center justify-between text-base-regular text-ui-fg-base mb-2">
-          <span>Subtotal</span>
-          <span>{getAmount(order.subtotal)}</span>
+    <div className="rounded-xl bg-grey-5 p-4">
+      <h3 className="text-sm font-semibold text-ink">
+        {t(idioma, "resumo_pedido")}
+      </h3>
+
+      <div className="mt-3 flex flex-col gap-2">
+        <div className={linha}>
+          <span>{t(idioma, "subtotal")}</span>
+          <span className="font-medium text-ink">
+            {getAmount(order.subtotal)}
+          </span>
         </div>
-        <div className="flex flex-col gap-y-1">
-          {order.discount_total > 0 && (
-            <div className="flex items-center justify-between">
-              <span>Discount</span>
-              <span>- {getAmount(order.discount_total)}</span>
-            </div>
-          )}
-          {order.gift_card_total > 0 && (
-            <div className="flex items-center justify-between">
-              <span>Discount</span>
-              <span>- {getAmount(order.gift_card_total)}</span>
-            </div>
-          )}
-          <div className="flex items-center justify-between">
-            <span>Shipping</span>
-            <span>{getAmount(order.shipping_total)}</span>
+
+        {order.discount_total > 0 && (
+          <div className={linha}>
+            <span>{t(idioma, "desconto")}</span>
+            <span className="font-medium text-brand-700">
+              - {getAmount(order.discount_total)}
+            </span>
           </div>
-          <div className="flex items-center justify-between">
-            <span>Taxes</span>
-            <span>{getAmount(order.tax_total)}</span>
+        )}
+
+        {order.gift_card_total > 0 && (
+          <div className={linha}>
+            <span>{t(idioma, "desconto")}</span>
+            <span className="font-medium text-brand-700">
+              - {getAmount(order.gift_card_total)}
+            </span>
           </div>
+        )}
+
+        <div className={linha}>
+          <span>{t(idioma, "envio")}</span>
+          <span className="font-medium text-ink">
+            {getAmount(order.shipping_total)}
+          </span>
         </div>
-        <div className="h-px w-full border-b border-gray-200 border-dashed my-4" />
-        <div className="flex items-center justify-between text-base-regular text-ui-fg-base mb-2">
-          <span>Total</span>
-          <span>{getAmount(order.total)}</span>
+
+        <div className={linha}>
+          <span>{t(idioma, "impostos")}</span>
+          <span className="font-medium text-ink">
+            {getAmount(order.tax_total)}
+          </span>
         </div>
+      </div>
+
+      <div className="my-3 h-px w-full border-b border-grey-20" />
+
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-base font-semibold text-ink">
+          {t(idioma, "total")}
+        </span>
+        <span className="text-lg font-semibold text-brand-700">
+          {getAmount(order.total)}
+        </span>
       </div>
     </div>
   )

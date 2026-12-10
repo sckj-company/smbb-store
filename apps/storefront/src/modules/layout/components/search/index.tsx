@@ -32,7 +32,7 @@ const SearchPanel = ({
 
   useEffect(() => {
     const texto = termo.trim()
-    if (texto.length < 2) {
+    if (!texto) {
       setResultados([])
       setEstado("parado")
       return
@@ -74,7 +74,7 @@ const SearchPanel = ({
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {texto.length < 2 ? (
+        {!texto ? (
           <Text
             className="px-4 py-6 text-center text-ui-fg-muted"
             data-testid="search-empty"

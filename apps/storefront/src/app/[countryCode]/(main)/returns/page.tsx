@@ -5,9 +5,9 @@ import { getIdioma } from "@lib/i18n/idioma"
 import { t } from "@lib/i18n/dicionario"
 import { PoliciesUnavailable, PolicyPage } from "@modules/policies/templates"
 
-export const metadata: Metadata = {
-  title: "Return policy",
-  description: "How to return items and get a refund.",
+export async function generateMetadata(): Promise<Metadata> {
+  const idioma = await getIdioma()
+  return { title: t(idioma, "politica_devolucao") }
 }
 
 export default async function ReturnsPage(props: {
@@ -18,7 +18,7 @@ export default async function ReturnsPage(props: {
   const { current } = await getStorePolicies(countryCode)
 
   return (
-    <PolicyPage title={t(idioma, "politica_devolucao")}>
+    <PolicyPage idioma={idioma} title={t(idioma, "politica_devolucao")}>
       {(idioma === "pt-zh"
         ? `${t("pt", "politica_devolucao_texto")}\n\n${t("zh", "politica_devolucao_texto")}`
         : t(idioma, "politica_devolucao_texto")
@@ -30,17 +30,19 @@ export default async function ReturnsPage(props: {
       {current ? (
         <>
           <p>
-            You can return items within {current.returnWindowDays} days of
-            delivery. Items are returned by mail.
+            {t(idioma, "devolucao_prazo").replace(
+              "{dias}",
+              String(current.returnWindowDays)
+            )}
           </p>
           <p>
             {current.freeReturns
-              ? "Return shipping is free."
-              : "Return shipping costs are paid by the customer."}
+              ? t(idioma, "devolucao_gratis")
+              : t(idioma, "devolucao_custo")}
           </p>
         </>
       ) : (
-        <PoliciesUnavailable />
+        <PoliciesUnavailable idioma={idioma} />
       )}
     </PolicyPage>
   )

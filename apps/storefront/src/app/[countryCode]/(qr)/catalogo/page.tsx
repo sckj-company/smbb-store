@@ -1,122 +1,73 @@
-import { ShoppingCart } from "lucide-react"
+import type { Metadata } from "next"
+import { ArrowRight, MessageCircle } from "lucide-react"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import CatalogoScroll, {
-  type CategoriaCatalogo,
-  type ProdutoCatalogo,
-} from "@modules/catalogo/components/catalogo-scroll"
-import HeroSmbb from "@modules/catalogo/components/hero-smbb"
-import PesquisaCatalogo from "@modules/catalogo/components/pesquisa-catalogo"
+import PageHero from "@modules/common/components/page-hero"
+import CatalogoExplorer from "@modules/catalogo/components/catalogo-explorer"
+import { getCatalogoData } from "@modules/catalogo/data"
 import { getIdioma } from "@lib/i18n/idioma"
-import { t, tCategoria } from "@lib/i18n/dicionario"
-import { listProducts } from "@lib/data/products"
-import { getProductPrice } from "@lib/util/get-product-price"
-
-export const metadata = {
-  title: "Catálogo",
-}
-
-const IMAGEM_PADRAO =
-  "https://ik.imagekit.io/5jv1qkibx/smbb-store/varios%20extintores.jpg"
-
-const CATEGORIAS = [
-  "extintores",
-  "suportes",
-  "acessorios",
-  "sinalizacao",
-] as const
-
-const CAMPOS_PRODUTO =
-  "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,*categories"
+import { t } from "@lib/i18n/dicionario"
 
 type Props = {
   params: Promise<{ countryCode: string }>
-  searchParams: Promise<{ q?: string | string[] }>
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const idioma = await getIdioma()
+  return {
+    title: t(idioma, "catalogo"),
+    description: t(idioma, "catalogo_hero_texto"),
+  }
 }
 
 export default async function CatalogoPage(props: Props) {
   const { countryCode } = await props.params
-  const searchParams = await props.searchParams
   const idioma = await getIdioma()
 
-  const termo =
-    typeof searchParams.q === "string" ? searchParams.q.trim() : ""
-
-  const { response } = await listProducts({
+  const { produtos, categorias, labels } = await getCatalogoData(
     countryCode,
-    queryParams: {
-      limit: 100,
-      fields: CAMPOS_PRODUTO,
-      ...(termo ? { q: termo } : {}),
-    },
-  })
-
-  const porCategoria = new Map<string, ProdutoCatalogo[]>(
-    CATEGORIAS.map((handle) => [handle, []])
+    idioma
   )
 
-  for (const produto of response.products) {
-    const preco = getProductPrice({
-      product: produto,
-    }).cheapestPrice?.calculated_price
-
-    const item: ProdutoCatalogo = {
-      id: produto.id,
-      nome: produto.title ?? "",
-      preco: preco ?? t(idioma, "sob_consulta"),
-      imagem:
-        produto.thumbnail || produto.images?.[0]?.url || IMAGEM_PADRAO,
-      handle: produto.handle ?? produto.id,
-    }
-
-    const handles = (produto.categories ?? [])
-      .map((categoria) => categoria.handle)
-      .filter((handle): handle is string => Boolean(handle))
-
-    for (const handle of handles) {
-      porCategoria.get(handle)?.push(item)
-    }
-  }
-
-  const categorias: CategoriaCatalogo[] = CATEGORIAS.map((handle) => ({
-    id: handle,
-    nome: tCategoria(idioma, handle, handle),
-    produtos: porCategoria.get(handle) ?? [],
-  }))
-
   return (
-    <div className="relative min-h-screen bg-grey-5 pb-40">
-      <HeroSmbb idioma={idioma} largura="max-w-6xl">
-        <div className="mt-6">
-          <div className="sticky top-4 z-20">
-            <PesquisaCatalogo
-              inicial={termo}
-              placeholder={t(idioma, "pesquisar_produto")}
-              rotulo={t(idioma, "pesquisar_produto")}
-            />
-          </div>
+    <div className="min-h-screen bg-[#f7f9fc] pb-20">
+      <PageHero
+        eyebrow={t(idioma, "catalogo")}
+        title={t(idioma, "catalogo_hero_titulo")}
+        description={t(idioma, "catalogo_hero_texto")}
+        breadcrumbLabel={t(idioma, "navegacao_breadcrumb")}
+        breadcrumbs={[
+          { label: t(idioma, "inicio"), href: "/" },
+          { label: t(idioma, "catalogo") },
+        ]}
+      />
 
-          <div className="mt-6">
-            <CatalogoScroll
-              categorias={categorias}
-              rotuloMenu={t(idioma, "menu")}
-              semProdutos={t(idioma, "sem_produtos")}
-            />
-          </div>
-        </div>
-      </HeroSmbb>
+      <div className="section-container py-8 sm:py-10">
+        <CatalogoExplorer
+          produtos={produtos}
+          categorias={categorias}
+          labels={labels}
+        />
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-4">
-        <div className="pointer-events-auto mx-auto max-w-md">
-          <LocalizedClientLink
-            href="/cart"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3.5 text-white shadow-lg transition-colors hover:bg-brand-700"
-          >
-            <ShoppingCart size={18} />
-            <span className="text-sm font-semibold">
-              {t(idioma, "ver_carrinho")}
-            </span>
-          </LocalizedClientLink>
+        <div className="surface-card mt-12 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="max-w-xl">
+            <h2 className="text-lg font-semibold text-ink sm:text-xl">
+              {t(idioma, "catalogo_assistencia_titulo")}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-grey-60">
+              {t(idioma, "catalogo_assistencia_texto")}
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 xsmall:flex-row">
+            <LocalizedClientLink href="/contact" className="btn-primary">
+              <MessageCircle size={16} />
+              {t(idioma, "contacto")}
+            </LocalizedClientLink>
+            <LocalizedClientLink href="/servicos" className="btn-secondary">
+              {t(idioma, "servicos")}
+              <ArrowRight size={16} />
+            </LocalizedClientLink>
+          </div>
         </div>
       </div>
     </div>

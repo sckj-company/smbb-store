@@ -1,65 +1,106 @@
-import { LayoutGrid } from "lucide-react"
+import Image from "next/image"
+import { Clock, MapPin, Phone } from "lucide-react"
+import type { Metadata } from "next"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import HeroSmbb from "@modules/catalogo/components/hero-smbb"
+import CatalogoExplorer from "@modules/catalogo/components/catalogo-explorer"
+import { getCatalogoData } from "@modules/catalogo/data"
 import { getIdioma } from "@lib/i18n/idioma"
 import { t } from "@lib/i18n/dicionario"
 
-export const metadata = {
-  title: "Catálogo",
-}
-
-const categorias = [
-  { texto: "extintores", handle: "extintores" },
-  { texto: "suportes", handle: "suportes" },
-  { texto: "acessorios", handle: "acessorios" },
-  { texto: "sinalizacao", handle: "sinalizacao" },
-] as const
-
-export default async function CatalogoInfoPage() {
+export async function generateMetadata(): Promise<Metadata> {
   const idioma = await getIdioma()
 
-  return (
-    <div className="min-h-screen bg-grey-5 pb-20">
-      <HeroSmbb idioma={idioma} />
+  return {
+    title: t(idioma, "catalogo"),
+    description: t(idioma, "catalogo_hero_texto"),
+  }
+}
 
-      <div className="mx-auto max-w-2xl px-4">
-        <div className="mt-10">
-          <div className="mb-4 flex items-center gap-2 font-semibold text-brand-700">
-            <LayoutGrid size={20} />
-            <h2>{t(idioma, "categorias")}</h2>
+export default async function CatalogoInfoPage({
+  params,
+}: {
+  params: Promise<{ countryCode: string }>
+}) {
+  const { countryCode } = await params
+  const idioma = await getIdioma()
+
+  const { produtos, categorias, labels } = await getCatalogoData(
+    countryCode,
+    idioma
+  )
+
+  return (
+    <div className="min-h-screen bg-[#f7f9fc] pb-28">
+      <div className="section-container pt-6 sm:pt-8">
+        <div className="surface-card p-5 sm:p-6">
+          <div className="flex items-center gap-4">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-2 ring-1 ring-grey-20">
+              <Image
+                src="/logo.png"
+                alt="SMBB"
+                width={200}
+                height={65}
+                className="h-auto w-full"
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600">
+                {t(idioma, "catalogo")}
+              </p>
+              <h1 className="mt-1 text-lg font-semibold leading-6 text-ink sm:text-xl">
+                {t(idioma, "smbb_descricao")}
+              </h1>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {categorias.map((categoria) => {
-              const nome = t(idioma, categoria.texto)
-
-              return (
-                <LocalizedClientLink
-                  key={categoria.handle}
-                  href={`/categories/${categoria.handle}`}
-                  className="flex items-center gap-3 rounded-xl border border-brand-100 bg-white p-3 shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 font-bold text-brand-600">
-                    {nome.charAt(0)}
-                  </div>
-                  <span className="text-sm font-medium leading-tight text-grey-70">
-                    {nome}
-                  </span>
-                </LocalizedClientLink>
-              )
-            })}
+          <div className="mt-5 flex flex-col gap-2 border-t border-grey-10 pt-4 text-sm text-grey-60">
+            <span className="flex items-center gap-2">
+              <Clock size={16} className="shrink-0 text-brand-600" aria-hidden />
+              {t(idioma, "aberto")}
+            </span>
+            <span className="flex items-center gap-2">
+              <Phone size={16} className="shrink-0 text-brand-600" aria-hidden />
+              {t(idioma, "telefone_smbb")}
+            </span>
+            <span className="flex items-start gap-2">
+              <MapPin
+                size={16}
+                className="mt-0.5 shrink-0 text-brand-600"
+                aria-hidden
+              />
+              <span className="whitespace-pre-line">
+                {t(idioma, "endereco_smbb")}
+              </span>
+            </span>
           </div>
         </div>
 
-        <div className="mt-8 mb-10">
-          <LocalizedClientLink
-            href="/catalogo"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-4 font-bold text-white shadow-md transition-colors hover:bg-brand-700"
-          >
-            <LayoutGrid size={20} />
-            {t(idioma, "ver_catalogo")}
-          </LocalizedClientLink>
+        <div className="mt-8">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-ink sm:text-xl">
+                {t(idioma, "catalogo")}
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-grey-60">
+                {t(idioma, "catalogo_hero_texto")}
+              </p>
+            </div>
+            <LocalizedClientLink
+              href="/contact"
+              className="btn-secondary"
+            >
+              {t(idioma, "contacto")}
+            </LocalizedClientLink>
+          </div>
+
+          <div className="mt-5">
+            <CatalogoExplorer
+              produtos={produtos}
+              categorias={categorias}
+              labels={labels}
+            />
+          </div>
         </div>
       </div>
     </div>

@@ -4,8 +4,6 @@ import { useState } from "react"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { enviarSolicitacao } from "@lib/data/solicitacao"
 import { t, type Idioma } from "@lib/i18n/dicionario"
-import { linkWhatsApp } from "@lib/whatsapp"
-import BotaoPartilharFatura from "./botao-partilhar-fatura"
 
 const campo = "w-full rounded border border-brand-200 px-3 py-2 focus-brand"
 const rotulo = "mb-1 block text-sm font-medium text-ink"

@@ -4,9 +4,9 @@ import { getIdioma } from "@lib/i18n/idioma"
 import { t } from "@lib/i18n/dicionario"
 import { PolicyPage } from "@modules/policies/templates"
 
-export const metadata: Metadata = {
-  title: "Privacy policy",
-  description: "How SMBB collects and uses personal data.",
+export async function generateMetadata(): Promise<Metadata> {
+  const idioma = await getIdioma()
+  return { title: t(idioma, "privacidade") }
 }
 
 export default async function PrivacyPage() {
@@ -17,7 +17,7 @@ export default async function PrivacyPage() {
       : t(idioma, "politica_privacidade_texto")
 
   return (
-    <PolicyPage title={t(idioma, "privacidade")}>
+    <PolicyPage idioma={idioma} title={t(idioma, "privacidade")}>
       {texto.split("\n\n").map((paragrafo, indice) => (
         <p key={indice}>{paragrafo}</p>
       ))}

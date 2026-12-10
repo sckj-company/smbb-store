@@ -1,21 +1,22 @@
-FROM node:22-bookworm-slim AS builder
+FROM node:22.23.4-bookworm-slim AS builder
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+COPY apps/backend/package.json ./apps/backend/package.json
+COPY apps/storefront/package.json ./apps/storefront/package.json
+RUN npm ci --no-audit --no-fund
 
 COPY . .
-RUN NODE_ENV=production npx medusa build
+RUN npm run build --workspace=@dtc/backend
+RUN npm install --prefix apps/backend/.medusa/server --omit=dev --no-audit --no-fund
 
-RUN cd .medusa/server && npm install --omit=dev --no-audit --no-fund
-
-FROM node:22-bookworm-slim
+FROM node:22.23.4-bookworm-slim
 WORKDIR /app
 
-COPY --from=builder /app/.medusa/server ./
+COPY --from=builder /app/apps/backend/.medusa/server ./
 
 ENV NODE_ENV=production
-ENV PORT=5320
-EXPOSE 5320
+ENV PORT=9000
+EXPOSE 9000
 
-CMD ["npx", "medusa", "start"]
+CMD ["npm", "run", "start"]
